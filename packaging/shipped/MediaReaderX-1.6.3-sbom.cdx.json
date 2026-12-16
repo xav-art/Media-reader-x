@@ -2,7 +2,7 @@
   "components": [
     {
       "bom-ref": "requirements-L4",
-      "description": "requirements line 4: PySide6-Addons==6.12.0",
+      "description": "requirements line 4: PySide6-Addons==6.12.1",
       "externalReferences": [
         {
           "comment": "implicit dist url",
@@ -11,13 +11,13 @@
         }
       ],
       "name": "PySide6-Addons",
-      "purl": "pkg:pypi/pyside6-addons@6.12.0",
+      "purl": "pkg:pypi/pyside6-addons@6.12.1",
       "type": "library",
-      "version": "6.12.0"
+      "version": "6.12.1"
     },
     {
       "bom-ref": "requirements-L3",
-      "description": "requirements line 3: PySide6-Essentials==6.12.0",
+      "description": "requirements line 3: PySide6-Essentials==6.12.1",
       "externalReferences": [
         {
           "comment": "implicit dist url",
@@ -26,9 +26,9 @@
         }
       ],
       "name": "PySide6-Essentials",
-      "purl": "pkg:pypi/pyside6-essentials@6.12.0",
+      "purl": "pkg:pypi/pyside6-essentials@6.12.1",
       "type": "library",
-      "version": "6.12.0"
+      "version": "6.12.1"
     },
     {
       "bom-ref": "requirements-L12",
@@ -47,7 +47,7 @@
     },
     {
       "bom-ref": "requirements-L8",
-      "description": "requirements line 8: imagecodecs==2026.10.10",
+      "description": "requirements line 8: imagecodecs==2026.11.11",
       "externalReferences": [
         {
           "comment": "implicit dist url",
@@ -56,13 +56,13 @@
         }
       ],
       "name": "imagecodecs",
-      "purl": "pkg:pypi/imagecodecs@2026.10.10",
+      "purl": "pkg:pypi/imagecodecs@2026.11.11",
       "type": "library",
-      "version": "2026.10.10"
+      "version": "2026.11.11"
     },
     {
       "bom-ref": "requirements-L10",
-      "description": "requirements line 10: numpy==2.5.4",
+      "description": "requirements line 10: numpy==2.5.5",
       "externalReferences": [
         {
           "comment": "implicit dist url",
@@ -71,9 +71,9 @@
         }
       ],
       "name": "numpy",
-      "purl": "pkg:pypi/numpy@2.5.4",
+      "purl": "pkg:pypi/numpy@2.5.5",
       "type": "library",
-      "version": "2.5.4"
+      "version": "2.5.5"
     },
     {
       "bom-ref": "requirements-L6",
@@ -92,7 +92,7 @@
     },
     {
       "bom-ref": "requirements-L7",
-      "description": "requirements line 7: pillow-heif==1.8.1",
+      "description": "requirements line 7: pillow-heif==1.9.0",
       "externalReferences": [
         {
           "comment": "implicit dist url",
@@ -101,13 +101,13 @@
         }
       ],
       "name": "pillow-heif",
-      "purl": "pkg:pypi/pillow-heif@1.8.1",
+      "purl": "pkg:pypi/pillow-heif@1.9.0",
       "type": "library",
-      "version": "1.8.1"
+      "version": "1.9.0"
     },
     {
       "bom-ref": "requirements-L11",
-      "description": "requirements line 11: psd-tools==1.26.0",
+      "description": "requirements line 11: psd-tools==1.28.0",
       "externalReferences": [
         {
           "comment": "implicit dist url",
@@ -116,9 +116,9 @@
         }
       ],
       "name": "psd-tools",
-      "purl": "pkg:pypi/psd-tools@1.26.0",
+      "purl": "pkg:pypi/psd-tools@1.28.0",
       "type": "library",
-      "version": "1.26.0"
+      "version": "1.28.0"
     },
     {
       "bom-ref": "requirements-L9",
@@ -137,7 +137,7 @@
     },
     {
       "bom-ref": "requirements-L5",
-      "description": "requirements line 5: shiboken6==6.12.0",
+      "description": "requirements line 5: shiboken6==6.12.1",
       "externalReferences": [
         {
           "comment": "implicit dist url",
@@ -146,16 +146,16 @@
         }
       ],
       "name": "shiboken6",
-      "purl": "pkg:pypi/shiboken6@6.12.0",
+      "purl": "pkg:pypi/shiboken6@6.12.1",
       "type": "library",
-      "version": "6.12.0"
+      "version": "6.12.1"
     },
     {
       "type": "library",
       "bom-ref": "native:libheif",
       "name": "libheif",
-      "version": "1.23.6",
-      "purl": "pkg:generic/libheif@1.23.6",
+      "version": "1.23.7",
+      "purl": "pkg:generic/libheif@1.23.7",
       "description": "HEIC/HEIF container parsing",
       "licenses": [
         {
@@ -168,7 +168,7 @@
       "externalReferences": [
         {
           "type": "source-distribution",
-          "url": "https://github.com/strukturag/libheif/releases/download/v1.23.6/libheif-1.23.6.tar.gz"
+          "url": "https://github.com/strukturag/libheif/releases/download/v1.23.7/libheif-1.23.7.tar.gz"
         }
       ],
       "properties": [
@@ -177,7 +177,7 @@
           "value": "pillow-heif"
         }
       ],
-      "cpe": "cpe:2.3:a:struktur:libheif:1.23.6:*:*:*:*:*:*:*"
+      "cpe": "cpe:2.3:a:struktur:libheif:1.23.7:*:*:*:*:*:*:*"
     },
     {
       "type": "library",
@@ -560,8 +560,8 @@
       "type": "library",
       "bom-ref": "native:libjxl",
       "name": "libjxl",
-      "version": "0.12.0",
-      "purl": "pkg:generic/libjxl@0.12.0",
+      "version": "0.13.0",
+      "purl": "pkg:generic/libjxl@0.13.0",
       "description": "JPEG XL decoding",
       "licenses": [
         {
@@ -574,7 +574,7 @@
       "externalReferences": [
         {
           "type": "source-distribution",
-          "url": "https://github.com/libjxl/libjxl/archive/refs/tags/v0.12.0.tar.gz"
+          "url": "https://github.com/libjxl/libjxl/archive/refs/tags/v0.13.0.tar.gz"
         }
       ],
       "properties": [
@@ -587,14 +587,14 @@
           "value": "highway (Apache-2.0 OR BSD-3-Clause), a copy of lcms2 (versions not exposed)"
         }
       ],
-      "cpe": "cpe:2.3:a:libjxl_project:libjxl:0.12.0:*:*:*:*:*:*:*"
+      "cpe": "cpe:2.3:a:libjxl_project:libjxl:0.13.0:*:*:*:*:*:*:*"
     },
     {
       "type": "library",
       "bom-ref": "native:brotli",
       "name": "brotli",
-      "version": "1.2.0",
-      "purl": "pkg:generic/brotli@1.2.0",
+      "version": "1.2.1",
+      "purl": "pkg:generic/brotli@1.2.1",
       "description": "used by libjxl; version from the same imagecodecs build",
       "licenses": [
         {
@@ -607,7 +607,7 @@
       "externalReferences": [
         {
           "type": "source-distribution",
-          "url": "https://github.com/google/brotli/archive/refs/tags/v1.2.0.tar.gz"
+          "url": "https://github.com/google/brotli/archive/refs/tags/v1.2.1.tar.gz"
         }
       ],
       "properties": [
@@ -616,7 +616,7 @@
           "value": "imagecodecs"
         }
       ],
-      "cpe": "cpe:2.3:a:google:brotli:1.2.0:*:*:*:*:*:*:*"
+      "cpe": "cpe:2.3:a:google:brotli:1.2.1:*:*:*:*:*:*:*"
     },
     {
       "type": "library",
@@ -678,8 +678,8 @@
       "type": "library",
       "bom-ref": "native:qt",
       "name": "qt",
-      "version": "6.12.0",
-      "purl": "pkg:generic/qt@6.12.0",
+      "version": "6.12.1",
+      "purl": "pkg:generic/qt@6.12.1",
       "description": "GUI, SVG rendering, multimedia",
       "licenses": [
         {
@@ -690,7 +690,7 @@
       "externalReferences": [
         {
           "type": "source-distribution",
-          "url": "https://download.qt.io/official_releases/qt/6.12/6.12.0/single/qt-everywhere-src-6.12.0.tar.xz"
+          "url": "https://download.qt.io/official_releases/qt/6.12/6.12.1/single/qt-everywhere-src-6.12.1.tar.xz"
         }
       ],
       "properties": [
@@ -699,14 +699,14 @@
           "value": "PySide6-Essentials"
         }
       ],
-      "cpe": "cpe:2.3:a:qt:qt:6.12.0:*:*:*:*:*:*:*"
+      "cpe": "cpe:2.3:a:qt:qt:6.12.1:*:*:*:*:*:*:*"
     },
     {
       "type": "library",
       "bom-ref": "native:ffmpeg",
       "name": "ffmpeg",
-      "version": "9.0.1",
-      "purl": "pkg:generic/ffmpeg@9.0.1",
+      "version": "9.0.2",
+      "purl": "pkg:generic/ffmpeg@9.0.2",
       "description": "video demuxing and decoding (Qt Multimedia)",
       "licenses": [
         {
@@ -719,7 +719,7 @@
       "externalReferences": [
         {
           "type": "source-distribution",
-          "url": "https://ffmpeg.org/releases/ffmpeg-9.0.1.tar.xz"
+          "url": "https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz"
         }
       ],
       "properties": [
@@ -729,10 +729,10 @@
         },
         {
           "name": "mediareaderx:configure",
-          "value": "--prefix=/c/FFmpeg-n9.0.1/build/msvc/installed --disable-programs --disable-doc --disable-debug --enable-network --disable-lzma --enable-pic --disable-vulkan --disable-v4l2-m2m --disable-decoder=truemotion1 --disable-avdevice --disable-avfilter --enable-zlib --extra-cflags='-IC:/zlib-1.3.1/build/amd64' --extra-ldflags='-LIBPATH:C:/zlib-1.3.1/build/amd64' --toolchain=msvc --enable-shared --disable-static"
+          "value": "--prefix=/c/FFmpeg-n9.0.2/build/msvc/installed --disable-programs --disable-doc --disable-debug --enable-network --disable-lzma --enable-pic --disable-vulkan --disable-v4l2-m2m --disable-decoder=truemotion1 --disable-avdevice --disable-avfilter --enable-zlib --extra-cflags=-I/c/zlib-1.3.1/build/amd64 --extra-ldflags='-LIBPATH:/c/zlib-1.3.1/build/amd64' --toolchain=msvc --enable-shared --disable-static"
         }
       ],
-      "cpe": "cpe:2.3:a:ffmpeg:ffmpeg:9.0.1:*:*:*:*:*:*:*"
+      "cpe": "cpe:2.3:a:ffmpeg:ffmpeg:9.0.2:*:*:*:*:*:*:*"
     },
     {
       "type": "library",
@@ -750,7 +750,7 @@
       "externalReferences": [
         {
           "type": "source-distribution",
-          "url": "https://download.qt.io/official_releases/qt/6.12/6.12.0/single/qt-everywhere-src-6.12.0.tar.xz",
+          "url": "https://download.qt.io/official_releases/qt/6.12/6.12.1/single/qt-everywhere-src-6.12.1.tar.xz",
           "comment": "qtbase/src/3rdparty/libjpeg"
         }
       ],
@@ -799,8 +799,8 @@
       "type": "library",
       "bom-ref": "native:libpng-qt",
       "name": "libpng",
-      "version": "1.6.58",
-      "purl": "pkg:generic/libpng@1.6.58",
+      "version": "1.6.59",
+      "purl": "pkg:generic/libpng@1.6.59",
       "description": "Qt6Gui.dll (PNG pictures inside SVG files, icons)",
       "licenses": [
         {
@@ -813,7 +813,7 @@
       "externalReferences": [
         {
           "type": "source-distribution",
-          "url": "https://download.qt.io/official_releases/qt/6.12/6.12.0/single/qt-everywhere-src-6.12.0.tar.xz",
+          "url": "https://download.qt.io/official_releases/qt/6.12/6.12.1/single/qt-everywhere-src-6.12.1.tar.xz",
           "comment": "qtbase/src/3rdparty"
         }
       ],
@@ -824,28 +824,28 @@
         },
         {
           "name": "mediareaderx:version-source",
-          "value": "declared from Qt 6.12.0 attribution (https://code.qt.io/cgit/qt/qtbase.git/tree/src/3rdparty?h=v6.12.0)"
+          "value": "declared from Qt 6.12.1 attribution (https://code.qt.io/cgit/qt/qtbase.git/tree/src/3rdparty?h=v6.12.1)"
         }
       ],
-      "cpe": "cpe:2.3:a:libpng:libpng:1.6.58:*:*:*:*:*:*:*"
+      "cpe": "cpe:2.3:a:libpng:libpng:1.6.59:*:*:*:*:*:*:*"
     },
     {
       "type": "library",
       "bom-ref": "native:freetype-qt",
       "name": "freetype",
-      "version": "2.14.3",
-      "purl": "pkg:generic/freetype@2.14.3",
+      "version": "2.15.0",
+      "purl": "pkg:generic/freetype@2.15.0",
       "description": "Qt6Gui.dll (text rendering)",
       "licenses": [
         {
           "expression": "FTL OR GPL-2.0-or-later"
         }
       ],
-      "copyright": "Copyright (C) 1996-2002, 2006 David Turner, Robert Wilhelm, and Werner Lemberg",
+      "copyright": "Copyright (C) 1996-2026 David Turner, Robert Wilhelm, and Werner Lemberg",
       "externalReferences": [
         {
           "type": "source-distribution",
-          "url": "https://download.qt.io/official_releases/qt/6.12/6.12.0/single/qt-everywhere-src-6.12.0.tar.xz",
+          "url": "https://download.qt.io/official_releases/qt/6.12/6.12.1/single/qt-everywhere-src-6.12.1.tar.xz",
           "comment": "qtbase/src/3rdparty"
         }
       ],
@@ -856,17 +856,17 @@
         },
         {
           "name": "mediareaderx:version-source",
-          "value": "declared from Qt 6.12.0 attribution (https://code.qt.io/cgit/qt/qtbase.git/tree/src/3rdparty?h=v6.12.0)"
+          "value": "declared from Qt 6.12.1 attribution (https://code.qt.io/cgit/qt/qtbase.git/tree/src/3rdparty?h=v6.12.1)"
         }
       ],
-      "cpe": "cpe:2.3:a:freetype:freetype:2.14.3:*:*:*:*:*:*:*"
+      "cpe": "cpe:2.3:a:freetype:freetype:2.15.0:*:*:*:*:*:*:*"
     },
     {
       "type": "library",
       "bom-ref": "native:harfbuzz-qt",
       "name": "harfbuzz",
-      "version": "14.5.0",
-      "purl": "pkg:generic/harfbuzz@14.5.0",
+      "version": "15.1.0",
+      "purl": "pkg:generic/harfbuzz@15.1.0",
       "description": "Qt6Gui.dll (text shaping)",
       "licenses": [
         {
@@ -879,7 +879,7 @@
       "externalReferences": [
         {
           "type": "source-distribution",
-          "url": "https://download.qt.io/official_releases/qt/6.12/6.12.0/single/qt-everywhere-src-6.12.0.tar.xz",
+          "url": "https://download.qt.io/official_releases/qt/6.12/6.12.1/single/qt-everywhere-src-6.12.1.tar.xz",
           "comment": "qtbase/src/3rdparty"
         }
       ],
@@ -890,17 +890,17 @@
         },
         {
           "name": "mediareaderx:version-source",
-          "value": "declared from Qt 6.12.0 attribution (https://code.qt.io/cgit/qt/qtbase.git/tree/src/3rdparty?h=v6.12.0)"
+          "value": "declared from Qt 6.12.1 attribution (https://code.qt.io/cgit/qt/qtbase.git/tree/src/3rdparty?h=v6.12.1)"
         }
       ],
-      "cpe": "cpe:2.3:a:harfbuzz_project:harfbuzz:14.5.0:*:*:*:*:*:*:*"
+      "cpe": "cpe:2.3:a:harfbuzz_project:harfbuzz:15.1.0:*:*:*:*:*:*:*"
     },
     {
       "type": "library",
       "bom-ref": "native:zlib-qt",
       "name": "zlib",
-      "version": "1.3.2",
-      "purl": "pkg:generic/zlib@1.3.2",
+      "version": "1.4",
+      "purl": "pkg:generic/zlib@1.4",
       "description": "Qt6Core.dll (SVGZ, PNG)",
       "licenses": [
         {
@@ -909,11 +909,11 @@
           }
         }
       ],
-      "copyright": "Copyright (C) Jean-loup Gailly and Mark Adler",
+      "copyright": "Copyright (C) 1995-2026 Jean-loup Gailly and Mark Adler",
       "externalReferences": [
         {
           "type": "source-distribution",
-          "url": "https://download.qt.io/official_releases/qt/6.12/6.12.0/single/qt-everywhere-src-6.12.0.tar.xz",
+          "url": "https://download.qt.io/official_releases/qt/6.12/6.12.1/single/qt-everywhere-src-6.12.1.tar.xz",
           "comment": "qtbase/src/3rdparty"
         }
       ],
@@ -924,10 +924,10 @@
         },
         {
           "name": "mediareaderx:version-source",
-          "value": "declared from Qt 6.12.0 attribution (https://code.qt.io/cgit/qt/qtbase.git/tree/src/3rdparty?h=v6.12.0)"
+          "value": "declared from Qt 6.12.1 attribution (https://code.qt.io/cgit/qt/qtbase.git/tree/src/3rdparty?h=v6.12.1)"
         }
       ],
-      "cpe": "cpe:2.3:a:zlib:zlib:1.3.2:*:*:*:*:*:*:*"
+      "cpe": "cpe:2.3:a:zlib:zlib:1.4:*:*:*:*:*:*:*"
     },
     {
       "type": "library",
@@ -1015,7 +1015,7 @@
         },
         {
           "name": "mediareaderx:build",
-          "value": "0.3.34.106.0"
+          "value": "0.3.34.237.2"
         }
       ],
       "cpe": "cpe:2.3:a:openblas_project:openblas:0.3.34:*:*:*:*:*:*:*"
@@ -1182,7 +1182,7 @@
     }
   ],
   "metadata": {
-    "timestamp": "2026-11-06T12:34:15.616181+00:00",
+    "timestamp": "2026-12-16T19:19:27.002673+00:00",
     "tools": {
       "components": [
         {
@@ -1232,7 +1232,7 @@
           ],
           "name": "cyclonedx-py",
           "type": "application",
-          "version": "7.6.0"
+          "version": "8.0.1"
         },
         {
           "description": "Python library for CycloneDX",
@@ -1281,12 +1281,12 @@
           ],
           "name": "cyclonedx-python-lib",
           "type": "library",
-          "version": "11.12.0"
+          "version": "11.14.0"
         }
       ]
     }
   },
-  "serialNumber": "urn:uuid:f7187800-57b6-43f2-83db-1714fee7d798",
+  "serialNumber": "urn:uuid:65125fd9-4273-4508-bd9f-d282933c9044",
   "version": 1,
   "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
   "bomFormat": "CycloneDX",

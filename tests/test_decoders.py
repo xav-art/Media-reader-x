@@ -96,3 +96,29 @@ def test_raw_decoder_reports_bad_raw(tmp_path, qapp):
     path.write_bytes(b"\x00" * 4096)
     with pytest.raises(DecodeError, match="RAW"):
         decode(path)
+
+
+def test_corrupt_heic_nal_gives_damaged_message(tmp_path, qapp):
+    """pillow-heif 1.9 raises ValueError on invalid HEVC NAL sizes; show the damaged-file message."""
+    from mediareaderx.resources import resource_dir
+
+    raw = bytearray((resource_dir() / "probe.heic").read_bytes())
+    mdat = raw.index(b"mdat")
+    raw[mdat + 4:mdat + 8] = b"\x7f\xff\xff\xff"  # impossible NAL unit length inside mdat
+    path = tmp_path / "bad_nal.heic"
+    path.write_bytes(raw)
+    with pytest.raises(DecodeError, match="damaged") as info:
+        decode(path)
+    assert "Open log folder" not in str(info.value)
+
+
+def test_post_decode_value_error_still_surfaces_as_unexpected(samples, qapp, monkeypatch):
+    """Internal post-decode ValueErrors must not be masked as damaged files."""
+    from mediareaderx import decoders
+
+    def boom(_im):
+        raise ValueError("internal bug")
+
+    monkeypatch.setattr(decoders, "pil_to_qimage", boom)
+    with pytest.raises(DecodeError, match="Open log folder"):
+        decode(samples / "sample.png")

@@ -63,7 +63,7 @@ IMAGECODECS_LICENSES = [
 ]
 
 # The FreeType licence asks for a credit with the release year of the FreeType version used.
-FREETYPE_YEARS = {"2.14.3": "2026"}
+FREETYPE_YEARS = {"2.14.3": "2026", "2.15.0": "2026"}
 
 
 def _wrap(text: str, indent: str = "") -> str:

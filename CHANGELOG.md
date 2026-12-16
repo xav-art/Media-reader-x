@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.6.3 - 2026-12-16
+
+Dependencies and security:
+
+- Updated Qt / PySide6 / shiboken6 to 6.12.1 (FFmpeg 9.0.2, HarfBuzz 15.1.0, FreeType 2.15.0, libpng 1.6.59,
+  Qt zlib 1.4), fixing CVE-2026-113679 (HarfBuzz) and five FFmpeg 9.0.1 High CVEs.
+- Updated imagecodecs to 2026.11.11 (libjxl 0.13.0 and brotli 1.2.1, fixing CVE-2026-111497), pillow-heif
+  to 1.9.0 (libheif 1.23.7), numpy to 2.5.5, and psd-tools to 1.28.0.
+- Updated bundled GPL/LGPL source archives in `dist\source` for FFmpeg 9.0.2, libheif 1.23.7, and
+  pillow-heif 1.9.0.
+- Corrupt HEIC files with invalid HEVC NAL unit sizes (`ValueError` in pillow-heif 1.9.0) now show the plain
+  damaged-file message instead of an unexpected failure.
+- Reviewed and updated `packaging/vuln-exceptions.json` (removed fixed brotli and HarfBuzz waivers; documented
+  live FFmpeg 9.0.2 HEVC GPU-decode risk `CVE-2026-125239` with a 31-day expiry `2027-01-16` pending a Qt
+  FFmpeg fix).
+
+Build:
+
+- Updated dev/CI tools: cyclonedx-bom 8.0.1, softprops/action-gh-release 3.0.5.
+- Pinned `build.yml` to Python 3.14.10 so CI builds match the local build and shipped SBOM.
+
 ## 1.6.2 - 2026-11-06
 
 Security:

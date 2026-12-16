@@ -1,10 +1,10 @@
-Media Reader x 1.6.2: third-party notices
+Media Reader x 1.6.3: third-party notices
 =========================================
 
 1. Licences in short
 --------------------
 - Media Reader x's own source code is licensed under the MIT licence (LICENSE.txt). Source:
-  https://github.com/xav-art/Media-reader-x (tag v1.6.2).
+  https://github.com/xav-art/Media-reader-x (tag v1.6.3).
 - The binary distribution (Setup.exe, the portable zip and the installed app) also contains the
   third-party components in parts 2 and 3. Each component keeps its own licence.
 - One of them, x265, is licensed under GPL-2.0-or-later. It ships together with LGPL-3.0 libraries
@@ -61,12 +61,12 @@ Required acknowledgements
 Versions are read from the build environment. "Ships in" names the Python wheel that contains the
 library.
 
-libheif 1.23.6    LGPL-3.0-or-later
+libheif 1.23.7    LGPL-3.0-or-later
     Copyright (c) 2017-2020 Struktur AG; Copyright (c) 2017-2026 Dirk Farin
     Used for: HEIC/HEIF container parsing
     Ships in: pillow-heif
-    Source: https://github.com/strukturag/libheif/releases/download/v1.23.6/libheif-1.23.6.tar.gz
-    Source in this distribution: source\libheif-1.23.6.tar.gz
+    Source: https://github.com/strukturag/libheif/releases/download/v1.23.7/libheif-1.23.7.tar.gz
+    Source in this distribution: source\libheif-1.23.7.tar.gz
 
 libde265 1.1.3    LGPL-3.0-or-later
     Copyright (c) 2013-2014 Struktur AG; Copyright (c) 2013-2026 Dirk Farin
@@ -154,18 +154,18 @@ zlib-ng 2.3.3    Zlib
     Ships in: pillow
     Source: https://github.com/zlib-ng/zlib-ng/archive/refs/tags/2.3.3.tar.gz
 
-libjxl 0.12.0    BSD-3-Clause
+libjxl 0.13.0    BSD-3-Clause
     Copyright (c) the JPEG XL Project Authors
     Used for: JPEG XL decoding
     Ships in: imagecodecs
-    Source: https://github.com/libjxl/libjxl/archive/refs/tags/v0.12.0.tar.gz
+    Source: https://github.com/libjxl/libjxl/archive/refs/tags/v0.13.0.tar.gz
     Also-contains: highway (Apache-2.0 OR BSD-3-Clause), a copy of lcms2 (versions not exposed)
 
-brotli 1.2.0    MIT
+brotli 1.2.1    MIT
     Copyright (c) 2009, 2010, 2013-2016 by the Brotli Authors
     Used for: used by libjxl; version from the same imagecodecs build
     Ships in: imagecodecs
-    Source: https://github.com/google/brotli/archive/refs/tags/v1.2.0.tar.gz
+    Source: https://github.com/google/brotli/archive/refs/tags/v1.2.1.tar.gz
 
 libraw 0.22.2    LGPL-2.1-only OR CDDL-1.0
     Copyright (C) 2008-2025 LibRaw LLC; Copyright 1997-2018 Dave Coffin
@@ -180,31 +180,30 @@ zlib 1.3.2    Zlib
     Ships in: rawpy
     Source: https://github.com/madler/zlib/releases/download/v1.3.2/zlib-1.3.2.tar.gz
 
-qt 6.12.0    LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+qt 6.12.1    LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
     Copyright (C) The Qt Company Ltd. and other contributors
     Used for: GUI, SVG rendering, multimedia
     Ships in: PySide6-Essentials
-    Source: https://download.qt.io/official_releases/qt/6.12/6.12.0/single/qt-everywhere-src-6.12.0.tar.xz
+    Source: https://download.qt.io/official_releases/qt/6.12/6.12.1/single/qt-everywhere-src-6.12.1.tar.xz
 
-ffmpeg 9.0.1    LGPL-2.1-or-later
+ffmpeg 9.0.2    LGPL-2.1-or-later
     Copyright (C) the FFmpeg developers
     Used for: video demuxing and decoding (Qt Multimedia)
     Ships in: PySide6-Addons
-    Source: https://ffmpeg.org/releases/ffmpeg-9.0.1.tar.xz
-    Source in this distribution: source\FFmpeg-n9.0.1.tar.gz
-    Configure: --prefix=/c/FFmpeg-n9.0.1/build/msvc/installed --disable-programs --disable-doc
+    Source: https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz
+    Source in this distribution: source\FFmpeg-n9.0.2.tar.gz
+    Configure: --prefix=/c/FFmpeg-n9.0.2/build/msvc/installed --disable-programs --disable-doc
     --disable-debug --enable-network --disable-lzma --enable-pic --disable-vulkan --disable-v4l2-m2m
     --disable-decoder=truemotion1 --disable-avdevice --disable-avfilter --enable-zlib
-    --extra-cflags='-IC:/zlib-1.3.1/build/amd64'
-    --extra-ldflags='-LIBPATH:C:/zlib-1.3.1/build/amd64' --toolchain=msvc --enable-shared
-    --disable-static
+    --extra-cflags=-I/c/zlib-1.3.1/build/amd64 --extra-ldflags='-LIBPATH:/c/zlib-1.3.1/build/amd64'
+    --toolchain=msvc --enable-shared --disable-static
 
 libjpeg-turbo 3.2.0    IJG AND BSD-3-Clause AND Zlib
     Copyright (C) 2009-2026 D. R. Commander and others; copyright (C) 1991-2020 Thomas G. Lane,
     Guido Vollbeding. Based in part on the work of the Independent JPEG Group
     Used for: Qt JPEG plugin (JPEG pictures inside SVG files)
     Ships in: PySide6-Essentials
-    Source: https://download.qt.io/official_releases/qt/6.12/6.12.0/single/qt-everywhere-src-6.12.0.tar.xz (qtbase/src/3rdparty/libjpeg)
+    Source: https://download.qt.io/official_releases/qt/6.12/6.12.1/single/qt-everywhere-src-6.12.1.tar.xz (qtbase/src/3rdparty/libjpeg)
 
 zlib 1.3.1    Zlib
     Copyright (C) Jean-loup Gailly and Mark Adler
@@ -212,29 +211,29 @@ zlib 1.3.1    Zlib
     Ships in: PySide6-Addons
     Source: https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz
 
-libpng 1.6.58    libpng-2.0
+libpng 1.6.59    libpng-2.0
     Copyright (c) 1995-2026 The PNG Reference Library Authors
     Used for: Qt6Gui.dll (PNG pictures inside SVG files, icons)
     Ships in: PySide6-Essentials
-    Source: https://download.qt.io/official_releases/qt/6.12/6.12.0/single/qt-everywhere-src-6.12.0.tar.xz (qtbase/src/3rdparty)
+    Source: https://download.qt.io/official_releases/qt/6.12/6.12.1/single/qt-everywhere-src-6.12.1.tar.xz (qtbase/src/3rdparty)
 
-freetype 2.14.3    FTL OR GPL-2.0-or-later
-    Copyright (C) 1996-2002, 2006 David Turner, Robert Wilhelm, and Werner Lemberg
+freetype 2.15.0    FTL OR GPL-2.0-or-later
+    Copyright (C) 1996-2026 David Turner, Robert Wilhelm, and Werner Lemberg
     Used for: Qt6Gui.dll (text rendering)
     Ships in: PySide6-Essentials
-    Source: https://download.qt.io/official_releases/qt/6.12/6.12.0/single/qt-everywhere-src-6.12.0.tar.xz (qtbase/src/3rdparty)
+    Source: https://download.qt.io/official_releases/qt/6.12/6.12.1/single/qt-everywhere-src-6.12.1.tar.xz (qtbase/src/3rdparty)
 
-harfbuzz 14.5.0    MIT-Modern-Variant
+harfbuzz 15.1.0    MIT-Modern-Variant
     Copyright (C) 2010-2022 Google, Inc., and the other HarfBuzz authors
     Used for: Qt6Gui.dll (text shaping)
     Ships in: PySide6-Essentials
-    Source: https://download.qt.io/official_releases/qt/6.12/6.12.0/single/qt-everywhere-src-6.12.0.tar.xz (qtbase/src/3rdparty)
+    Source: https://download.qt.io/official_releases/qt/6.12/6.12.1/single/qt-everywhere-src-6.12.1.tar.xz (qtbase/src/3rdparty)
 
-zlib 1.3.2    Zlib
-    Copyright (C) Jean-loup Gailly and Mark Adler
+zlib 1.4    Zlib
+    Copyright (C) 1995-2026 Jean-loup Gailly and Mark Adler
     Used for: Qt6Core.dll (SVGZ, PNG)
     Ships in: PySide6-Essentials
-    Source: https://download.qt.io/official_releases/qt/6.12/6.12.0/single/qt-everywhere-src-6.12.0.tar.xz (qtbase/src/3rdparty)
+    Source: https://download.qt.io/official_releases/qt/6.12/6.12.1/single/qt-everywhere-src-6.12.1.tar.xz (qtbase/src/3rdparty)
 
 cpython 3.14.10    PSF-2.0
     Copyright (c) 2001 Python Software Foundation. All Rights Reserved.
@@ -254,18 +253,18 @@ openblas 0.3.34    BSD-3-Clause
     Used for: linear algebra in numpy; not reached by file content
     Ships in: numpy
     Source: https://github.com/OpenMathLib/OpenBLAS/releases/download/v0.3.34/OpenBLAS-0.3.34.tar.gz
-    Build: 0.3.34.106.0
+    Build: 0.3.34.237.2
 
 3. Other bundled components
 ---------------------------
 
-Qt for Python (PySide6, shiboken6) 6.12.0    LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Qt for Python (PySide6, shiboken6) 6.12.1    LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
     Copyright (C) The Qt Company Ltd.
     Python bindings for Qt. The wheels' own licence file holds only Qt's commercial terms; Media
     Reader x uses Qt for Python under the LGPL-3.0 (part 4).
     Source:
-    https://download.qt.io/official_releases/QtForPython/pyside6/PySide6-6.12.0-src/pyside-setup-everywhere-src-6.12.0.tar.xz
-    (git tag v6.12.0)
+    https://download.qt.io/official_releases/QtForPython/pyside6/PySide6-6.12.1-src/pyside-setup-everywhere-src-6.12.1.tar.xz
+    (git tag v6.12.1)
 
 PyInstaller 6.22.3 bootloader and run-time hooks    GPL-2.0-or-later WITH Bootloader-exception; hooks Apache-2.0
     Copyright (c) 2010 and later, PyInstaller Development Team
@@ -3309,7 +3308,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ====================================================================================================
-charset-normalizer 3.5.2
+charset-normalizer 3.5.3
 Licence: MIT
 https://github.com/jawah/charset_normalizer/blob/master/CHANGELOG.md
 ----------------------------------------------------------------------------------------------------
@@ -3336,7 +3335,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ====================================================================================================
-imagecodecs 2026.10.10
+imagecodecs 2026.11.11
 Licence: BSD-3-Clause
 https://www.cgohlke.com
 ----------------------------------------------------------------------------------------------------
@@ -3371,8 +3370,12 @@ CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
 ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 POSSIBILITY OF SUCH DAMAGE.
 
+Bundled source files in the 3rdparty folder and third-party libraries
+listed in the imagecodecs/licenses folder are distributed under their own
+licenses, as stated in the respective files.
+
 ====================================================================================================
-numpy 2.5.4
+numpy 2.5.5
 Licence: BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0
 https://numpy.org
 ----------------------------------------------------------------------------------------------------
@@ -4291,7 +4294,7 @@ Public License instead of this License.  But first, please read
 <https://www.gnu.org/licenses/why-not-lgpl.html>.
 
 ====================================================================================================
-numpy 2.5.4: numpy/_core/include/numpy/libdivide/LICENSE.txt
+numpy 2.5.5: numpy/_core/include/numpy/libdivide/LICENSE.txt
 ----------------------------------------------------------------------------------------------------
   zlib License
   ------------
@@ -4316,7 +4319,7 @@ numpy 2.5.4: numpy/_core/include/numpy/libdivide/LICENSE.txt
   3. This notice may not be removed or altered from any source distribution.
 
 ====================================================================================================
-numpy 2.5.4: numpy/_core/src/common/pythoncapi-compat/COPYING
+numpy 2.5.5: numpy/_core/src/common/pythoncapi-compat/COPYING
 ----------------------------------------------------------------------------------------------------
 BSD Zero Clause License
 
@@ -4334,7 +4337,7 @@ OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
 PERFORMANCE OF THIS SOFTWARE.
 
 ====================================================================================================
-numpy 2.5.4: numpy/_core/src/highway/LICENSE
+numpy 2.5.5: numpy/_core/src/highway/LICENSE
 ----------------------------------------------------------------------------------------------------
 This project is primarily dual-licensed under your choice of either the Apache
 License 2.0 or the BSD 3-Clause License.
@@ -4709,7 +4712,7 @@ express Statement of Purpose.
     this CC0 or use of the Work.
 
 ====================================================================================================
-numpy 2.5.4: numpy/_core/src/multiarray/dragon4_LICENSE.txt
+numpy 2.5.5: numpy/_core/src/multiarray/dragon4_LICENSE.txt
 ----------------------------------------------------------------------------------------------------
 Copyright (c) 2014 Ryan Juckett
 
@@ -4740,7 +4743,7 @@ Ryan Juckett's original code was under the Zlib license; he gave numpy
 permission to include it under the MIT license instead.
 
 ====================================================================================================
-numpy 2.5.4: numpy/_core/src/npysort/x86-simd-sort/LICENSE.md
+numpy 2.5.5: numpy/_core/src/npysort/x86-simd-sort/LICENSE.md
 ----------------------------------------------------------------------------------------------------
 BSD 3-Clause License
 
@@ -4772,7 +4775,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ====================================================================================================
-numpy 2.5.4: numpy/_core/src/umath/svml/LICENSE
+numpy 2.5.5: numpy/_core/src/umath/svml/LICENSE
 ----------------------------------------------------------------------------------------------------
 Copyright (c) 2005-2021, NumPy Developers.
 All rights reserved.
@@ -4806,7 +4809,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ====================================================================================================
-numpy 2.5.4: numpy/fft/pocketfft/LICENSE.md
+numpy 2.5.5: numpy/fft/pocketfft/LICENSE.md
 ----------------------------------------------------------------------------------------------------
 Copyright (C) 2010-2018 Max-Planck-Society
 All rights reserved.
@@ -4835,7 +4838,7 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ====================================================================================================
-numpy 2.5.4: numpy/linalg/lapack_lite/LICENSE.txt
+numpy 2.5.5: numpy/linalg/lapack_lite/LICENSE.txt
 ----------------------------------------------------------------------------------------------------
 Copyright (c) 1992-2013 The University of Tennessee and The University
                         of Tennessee Research Foundation.  All rights
@@ -4887,7 +4890,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ====================================================================================================
-numpy 2.5.4: numpy/ma/LICENSE
+numpy 2.5.5: numpy/ma/LICENSE
 ----------------------------------------------------------------------------------------------------
 * Copyright (c) 2006, University of Georgia and Pierre G.F. Gerard-Marchant
 * All rights reserved.
@@ -4915,7 +4918,7 @@ numpy 2.5.4: numpy/ma/LICENSE
 * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ====================================================================================================
-numpy 2.5.4: numpy/random/LICENSE.md
+numpy 2.5.5: numpy/random/LICENSE.md
 ----------------------------------------------------------------------------------------------------
 **This software is dual-licensed under the The University of Illinois/NCSA
 Open Source License (NCSA) and The 3-Clause BSD License**
@@ -4990,7 +4993,7 @@ often the algorithm's designer. Component licenses are located with
 the component code.
 
 ====================================================================================================
-numpy 2.5.4: numpy/random/src/distributions/LICENSE.md
+numpy 2.5.5: numpy/random/src/distributions/LICENSE.md
 ----------------------------------------------------------------------------------------------------
 ## NumPy
 
@@ -5055,7 +5058,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ====================================================================================================
-numpy 2.5.4: numpy/random/src/mt19937/LICENSE.md
+numpy 2.5.5: numpy/random/src/mt19937/LICENSE.md
 ----------------------------------------------------------------------------------------------------
 # MT19937
 
@@ -5120,7 +5123,7 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ====================================================================================================
-numpy 2.5.4: numpy/random/src/pcg64/LICENSE.md
+numpy 2.5.5: numpy/random/src/pcg64/LICENSE.md
 ----------------------------------------------------------------------------------------------------
 # PCG64
 
@@ -5146,7 +5149,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ====================================================================================================
-numpy 2.5.4: numpy/random/src/philox/LICENSE.md
+numpy 2.5.5: numpy/random/src/philox/LICENSE.md
 ----------------------------------------------------------------------------------------------------
 # PHILOX
 
@@ -5181,7 +5184,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ====================================================================================================
-numpy 2.5.4: numpy/random/src/sfc64/LICENSE.md
+numpy 2.5.5: numpy/random/src/sfc64/LICENSE.md
 ----------------------------------------------------------------------------------------------------
 # SFC64
 
@@ -5212,7 +5215,7 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ====================================================================================================
-numpy 2.5.4: numpy/random/src/splitmix64/LICENSE.md
+numpy 2.5.5: numpy/random/src/splitmix64/LICENSE.md
 ----------------------------------------------------------------------------------------------------
 # SPLITMIX64
 
@@ -6860,7 +6863,7 @@ freely, subject to the following restrictions:
 3. This notice may not be removed or altered from any source distribution.
 
 ====================================================================================================
-pillow_heif 1.8.1
+pillow_heif 1.9.0
 Licence: BSD-3-Clause
 https://github.com/bigcat88/pillow_heif
 ----------------------------------------------------------------------------------------------------
@@ -6896,7 +6899,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ====================================================================================================
-pillow_heif 1.8.1: LICENSES_bundled.txt
+pillow_heif 1.9.0: LICENSES_bundled.txt
 ----------------------------------------------------------------------------------------------------
 The "pillow-heif" source code is licensed under the BSD-3-Clause license, see LICENSE.txt.
 License for "pillow-heif" binary wheels: GPLv2, due to base library licenses.
@@ -6906,8 +6909,8 @@ Binary wheels combine several license-compatible libraries. Here they are listed
 Name: libheif
 License: LGPLv3
 Files: libheif.[dylib|so|dll]
-  For details, see https://github.com/strukturag/libheif/tree/v1.23.6/COPYING
-  Source code: https://github.com/strukturag/libheif/tree/v1.23.6
+  For details, see https://github.com/strukturag/libheif/tree/v1.23.7/COPYING
+  Source code: https://github.com/strukturag/libheif/tree/v1.23.7
 
 Name: libde265
 License: LGPLv3
@@ -6927,7 +6930,7 @@ Files: libgcc_s_seh-1.dll, libstdc++-6.dll, libwinpthread-1.dll
   For details, see https://sourceforge.net/p/mingw-w64/mingw-w64/ci/master/tree/COPYING
 
 ====================================================================================================
-psd-tools 1.26.0
+psd-tools 1.28.0
 Licence: MIT
 https://pypi.org/project/psd-tools/
 ----------------------------------------------------------------------------------------------------
@@ -7606,7 +7609,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ====================================================================================================
-PySide6_Addons 6.12.0
+PySide6_Addons 6.12.1
 Licence: LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
 https://pyside.org
 ----------------------------------------------------------------------------------------------------
@@ -7620,7 +7623,7 @@ For the latest licensing terms and conditions, see https://www.qt.io/terms-condi
 For further information use the contact form at https://www.qt.io/contact-us.
 
 ====================================================================================================
-PySide6_Essentials 6.12.0
+PySide6_Essentials 6.12.1
 Licence: LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
 https://pyside.org
 ----------------------------------------------------------------------------------------------------
@@ -8123,7 +8126,7 @@ DAMAGES.
 		     END OF TERMS AND CONDITIONS
 
 ====================================================================================================
-shiboken6 6.12.0
+shiboken6 6.12.1
 Licence: LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
 https://pyside.org
 ----------------------------------------------------------------------------------------------------

@@ -286,7 +286,7 @@ def _decode_pillow(data: bytes, family: str, max_side: int | None = None) -> Dec
             try:
                 desc = ImageCms.getProfileDescription(ImageCms.ImageCmsProfile(io.BytesIO(im.info["icc_profile"])))
                 icc_rows.append(MetaItem("Image", "Colour profile", desc.strip()))
-            except (ImageCms.PyCMSError, OSError):
+            except (ImageCms.PyCMSError, OSError, ValueError):
                 pass
         # An MPO (iPhone HDR JPEG, some Samsung, Fuji and Nikon photos) holds extra pictures, such as a gain map,
         # that Pillow reports as animation frames. Show the primary picture as a still photo.
@@ -297,23 +297,27 @@ def _decode_pillow(data: bytes, family: str, max_side: int | None = None) -> Dec
         budget = config.MAX_ANIMATION_BYTES
         full_size = None
         for i in range(min(n_frames, config.MAX_ANIMATION_FRAMES)):
-            if i:
-                im.seek(i)
-                check_pixels(*im.size)  # each page or frame has its own size (multi-page TIFF)
-            # Stills shrink to the screen and honour EXIF orientation, both in place (no extra
-            # full-size copy); animation frames are composited copies at full size.
-            if n_frames == 1:
-                orientation = exif.get(ORIENTATION_TAG, 1)
-                full_size = QSize(*im.size)
-                if orientation in (5, 6, 7, 8):
-                    full_size.transpose()
-                frame = _shrink_pil(im, max_side)
-                if frame is im:
-                    ImageOps.exif_transpose(im, in_place=True)
-                elif orientation in EXIF_TRANSPOSE:  # a new image (16-bit source) has no EXIF to read
-                    frame = frame.transpose(EXIF_TRANSPOSE[orientation])
-            else:
-                frame = im.copy()
+            try:
+                if i:
+                    im.seek(i)
+                    check_pixels(*im.size)  # each page or frame has its own size (multi-page TIFF)
+                # Stills shrink to the screen and honour EXIF orientation, both in place (no extra
+                # full-size copy); animation frames are composited copies at full size.
+                if n_frames == 1:
+                    orientation = exif.get(ORIENTATION_TAG, 1)
+                    full_size = QSize(*im.size)
+                    if orientation in (5, 6, 7, 8):
+                        full_size.transpose()
+                    frame = _shrink_pil(im, max_side)
+                    if frame is im:
+                        ImageOps.exif_transpose(im, in_place=True)
+                    elif orientation in EXIF_TRANSPOSE:  # a new image (16-bit source) has no EXIF to read
+                        frame = frame.transpose(EXIF_TRANSPOSE[orientation])
+                else:
+                    frame = im.copy()
+                frame.load()  # decode pixels here so plugin ValueError/EOFError (e.g. pillow-heif 1.9) maps cleanly
+            except (OSError, ValueError, EOFError) as exc:
+                raise DecodeError("The file is damaged or cannot be read.") from exc
             q = pil_to_qimage(_to_srgb(frame))
             budget -= q.sizeInBytes()
             if budget < 0 and frames:

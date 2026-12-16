@@ -2,48 +2,264 @@
   "_comment": "Known vulnerabilities accepted for a limited time. Each entry names the CVE, the package and the exact version it applies to, why it does not affect Media Reader x or why no fix exists yet, and an expiry date. tools/vuln_scan.py fails the build after the expiry date, and an entry stops applying when the package version changes. Every entry was reviewed by an adversarial subagent before it was added.",
   "exceptions": [
     {
-      "id": "CVE-2026-111497", "package": "brotli", "version": "1.2.0", "expires": "2027-01-03",
-      "reason": "Brotli decoder overflow. libjxl uses brotli only for brob box decompression and JPEG reconstruction. imagecodecs.jpegxl_decode (the only JPEG XL call in the app) never calls JxlDecoderSetDecompressBoxes, JxlDecoderSetBoxBuffer or JxlDecoderSetJPEGBuffer and subscribes only to BASIC_INFO, FULL_IMAGE and (frame count) FRAME events. Source: imagecodecs v2026.10.10 imagecodecs/_jpegxl.pyx; the static .pyd cannot show this. imagecodecs 2026.10.10 is the newest release."
-    },
-    {
-      "id": "CVE-2021-30473", "package": "libaom", "version": "3.14.1", "expires": "2027-01-03",
+      "id": "CVE-2021-30473", "package": "libaom", "version": "3.14.1", "expires": "2027-02-15",
       "reason": "False match: NVD lists the fix as a 2021 snapshot date, which the scanner cannot compare with 3.14.1 (2026). Also, libaom is only the AV1 encoder inside Pillow's AVIF module, which the app never calls (AVIF decodes with dav1d)."
     },
     {
-      "id": "CVE-2021-30474", "package": "libaom", "version": "3.14.1", "expires": "2027-01-03",
+      "id": "CVE-2021-30474", "package": "libaom", "version": "3.14.1", "expires": "2027-02-15",
       "reason": "False match on a 2021 snapshot date, see CVE-2021-30473. Encoder never called."
     },
     {
-      "id": "CVE-2021-30475", "package": "libaom", "version": "3.14.1", "expires": "2027-01-03",
+      "id": "CVE-2021-30475", "package": "libaom", "version": "3.14.1", "expires": "2027-02-15",
       "reason": "False match on a 2021 snapshot date, see CVE-2021-30473. Encoder never called."
     },
     {
-      "id": "CVE-2026-85091", "package": "zlib", "version": "1.3.2", "expires": "2027-01-03",
-      "reason": "Overflow in gz_vacate() during non-blocking gzwrite(). The app never writes gzip streams: zlib in LibRaw and Qt only inflates. No fixed zlib release exists yet."
+      "id": "CVE-2026-85091", "package": "zlib", "version": "1.3.2", "expires": "2027-02-15",
+      "reason": "Overflow in gz_write() after a failed write(). The app never writes gzip streams: zlib 1.3.2 in rawpy/LibRaw (raw_r.dll) only inflates compressed DNG data. Fixed in zlib 1.4 (already in Qt 6.12.1); waits for a rawpy/LibRaw wheel rebuild."
     },
     {
-      "id": "CVE-2026-115506", "package": "libexpat", "version": "2.9.0", "expires": "2027-01-03",
-      "reason": "Expat in CPython (pyexpat). No file content reaches it: SVG is parsed by Qt's own QXmlStreamReader, and the app never calls Python XML parsers or Pillow getxmp(). No fixed CPython release on Windows yet."
+      "id": "CVE-2026-119170", "package": "cpython", "version": "3.14.10", "expires": "2027-02-15",
+      "reason": "Hashlib FIPS enforcement regression affecting only OpenSSL in FIPS mode. Media Reader x never imports hashlib or ssl at runtime, and packaging/MediaReaderX.spec strips _hashlib.pyd, _ssl.pyd, libcrypto-3 and libssl-3 from the bundle. Fixed in Python 3.14.11; local upgrade blocked by WiX Burn 0x80070540."
     },
     {
-      "id": "CVE-2026-113351", "package": "libexpat", "version": "2.9.0", "expires": "2027-01-03",
+      "id": "CVE-2026-115506", "package": "libexpat", "version": "2.9.0", "expires": "2027-02-15",
+      "reason": "Expat in CPython (pyexpat). No file content reaches it: SVG is parsed by Qt's QXmlStreamReader, and neither the app nor Pillow/pillow-heif/psd-tools calls Python XML parsers or Pillow getxmp() (defusedxml not bundled). Fixed in libexpat 2.10.0+ (Python 3.14.11)."
+    },
+    {
+      "id": "CVE-2026-113351", "package": "libexpat", "version": "2.9.0", "expires": "2027-02-15",
       "reason": "Expat in CPython, not reached by file content (see CVE-2026-115506). Also needs XML_ParserReset reuse, which the app never does."
     },
     {
-      "id": "CVE-2026-117610", "package": "libexpat", "version": "2.9.0", "expires": "2027-01-03",
-      "reason": "Expat in CPython, not reached by file content (see CVE-2026-115506). Fixed in expat 2.10.0, which no CPython 3.14 release ships yet."
+      "id": "CVE-2026-117610", "package": "libexpat", "version": "2.9.0", "expires": "2027-02-15",
+      "reason": "Expat in CPython, not reached by file content (see CVE-2026-115506). Fixed in libexpat 2.10.0 (Python 3.14.11)."
     },
     {
-      "id": "CVE-2026-118370", "package": "libexpat", "version": "2.9.0", "expires": "2027-01-03",
-      "reason": "Expat in CPython, not reached by file content (see CVE-2026-115506). Fixed in expat 2.10.0, which no CPython 3.14 release ships yet."
+      "id": "CVE-2026-118370", "package": "libexpat", "version": "2.9.0", "expires": "2027-02-15",
+      "reason": "Expat in CPython, not reached by file content (see CVE-2026-115506). Fixed in libexpat 2.10.0 (Python 3.14.11)."
     },
     {
-      "id": "CVE-2026-107696", "package": "ffmpeg", "version": "9.0.1", "expires": "2027-01-03",
-      "reason": "Infinite loop on RTSP redirects. The RTSP demuxer is chosen only for rtsp: URLs, and the app sets QT_FFMPEG_PROTOCOL_WHITELIST=file, so FFmpeg cannot open any network protocol. The container check also refuses playlists (HLS, concat, SDP) that could name a URL. Unfixed through FFmpeg 9.0.2; PySide6 6.12.0 is the newest release."
+      "id": "CVE-2026-137992", "package": "libexpat", "version": "2.9.0", "expires": "2027-02-15",
+      "reason": "Expat in CPython (defineAttribute DoS through 2.11.0), not reached by file content (see CVE-2026-115506). No fixed libexpat release yet."
     },
     {
-      "id": "CVE-2026-113679", "package": "harfbuzz", "version": "14.5.0", "expires": "2027-01-03",
-      "reason": "Out-of-bounds write in HarfBuzz's experimental WebAssembly shaper. Qt does not build that shaper: Qt6Gui.dll has no wasm shaper symbols. Fixed in HarfBuzz 15.0.0; waits for a Qt release."
+      "id": "CVE-2026-141595", "package": "libexpat", "version": "2.9.0", "expires": "2027-02-15",
+      "reason": "Expat in CPython (storeAtts DoS through 2.11.0), not reached by file content (see CVE-2026-115506). No fixed libexpat release yet."
+    },
+    {
+      "id": "CVE-2026-141596", "package": "libexpat", "version": "2.9.0", "expires": "2027-02-15",
+      "reason": "Expat in CPython (doContent NULL deref through 2.11.0), not reached by file content (see CVE-2026-115506). No fixed libexpat release yet."
+    },
+    {
+      "id": "CVE-2026-125239", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-01-16",
+      "reason": "LIVE ACCEPTED RISK (31-day waiver so the 2027-01-01 scan alerts): heap buffer overflow in ff_dxva2_hevc_fill_picture_parameters() during Windows DXVA2/D3D11VA/D3D12VA HEVC playback in the main process (thumbnails run in helpers with hwaccel off). No fixed FFmpeg release yet (upstream PR #25136); disabling hwaccel globally would break AV1 playback. Review immediately once Qt ships a fixed FFmpeg."
+    },
+    {
+      "id": "CVE-2026-107696", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "Infinite loop on RTSP redirects. Blocked by QT_FFMPEG_PROTOCOL_WHITELIST=file (verified in Qt 6.12.1 ffmpegmediaplugin.dll), videoprobe protocol_whitelist=none, QUrl.fromLocalFile, and container refusal of playlists/SDP/RTSP. Unfixed through FFmpeg 9.0.2."
+    },
+    {
+      "id": "CVE-2026-135725", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "Stack overflow in ff_rtmp_packet_write() (RTMP network protocol). Blocked by QT_FFMPEG_PROTOCOL_WHITELIST=file and local-file-only playback (see CVE-2026-107696). Fixed in FFmpeg 9.1; waits for Qt."
+    },
+    {
+      "id": "CVE-2026-135736", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavfilter/vf_deband.c. Not compiled in: Qt 6.12.1 builds FFmpeg with --disable-avfilter and ships no avfilter DLL. Fixed in FFmpeg 9.1."
+    },
+    {
+      "id": "CVE-2026-135743", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavfilter dynaudnorm filter. Not compiled in (--disable-avfilter, no avfilter DLL). Fixed in FFmpeg 9.1."
+    },
+    {
+      "id": "CVE-2026-135734", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavfilter deflicker filter. Not compiled in (--disable-avfilter, no avfilter DLL). Fixed in FFmpeg 9.1."
+    },
+    {
+      "id": "CVE-2026-135737", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavfilter tmidequalizer filter. Not compiled in (--disable-avfilter, no avfilter DLL). Fixed in FFmpeg 9.1."
+    },
+    {
+      "id": "CVE-2026-135738", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavfilter/vf_signalstats.c. Not compiled in (--disable-avfilter, no avfilter DLL). Fixed in FFmpeg 9.1."
+    },
+    {
+      "id": "CVE-2026-135739", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavfilter/vf_scale.c. Not compiled in (--disable-avfilter, no avfilter DLL). Fixed in FFmpeg 9.1."
+    },
+    {
+      "id": "CVE-2026-135740", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavfilter/vf_readeia608.c. Not compiled in (--disable-avfilter, no avfilter DLL). Fixed in FFmpeg 9.1."
+    },
+    {
+      "id": "CVE-2026-135742", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavfilter zmq/azmq filters. Not compiled in (--disable-avfilter, no avfilter DLL). Fixed in FFmpeg 9.1."
+    },
+    {
+      "id": "CVE-2026-151019", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavfilter/f_drawgraph.c. Not compiled in (--disable-avfilter, no avfilter DLL)."
+    },
+    {
+      "id": "CVE-2026-151021", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavfilter/vf_v360.c. Not compiled in (--disable-avfilter, no avfilter DLL)."
+    },
+    {
+      "id": "CVE-2026-151025", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavfilter/vf_stereo3d.c. Not compiled in (--disable-avfilter, no avfilter DLL)."
+    },
+    {
+      "id": "CVE-2026-151029", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavfilter/avf_showfreqs.c. Not compiled in (--disable-avfilter, no avfilter DLL)."
+    },
+    {
+      "id": "CVE-2026-151034", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavfilter/avf_showvolume.c. Not compiled in (--disable-avfilter, no avfilter DLL)."
+    },
+    {
+      "id": "CVE-2026-151035", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavfilter/vf_removelogo.c. Not compiled in (--disable-avfilter, no avfilter DLL)."
+    },
+    {
+      "id": "CVE-2026-151036", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavfilter/vf_waveform.c. Not compiled in (--disable-avfilter, no avfilter DLL)."
+    },
+    {
+      "id": "CVE-2026-151040", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavfilter/af_headphone.c. Not compiled in (--disable-avfilter, no avfilter DLL)."
+    },
+    {
+      "id": "CVE-2026-151041", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavfilter/vf_dctdnoiz.c. Not compiled in (--disable-avfilter, no avfilter DLL)."
+    },
+    {
+      "id": "CVE-2026-151042", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavfilter/vf_dctdnoiz.c. Not compiled in (--disable-avfilter, no avfilter DLL)."
+    },
+    {
+      "id": "CVE-2026-125196", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavcodec/liboapvenc.c (external liboapv encoder). Not compiled into Qt's avcodec-63.dll (verified absent), and the app never encodes video."
+    },
+    {
+      "id": "CVE-2026-125202", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavcodec/vaapi_hevc.c (Linux VA-API). Not compiled into Qt's Windows MSVC avcodec-63.dll (verified absent)."
+    },
+    {
+      "id": "CVE-2026-125204", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavcodec/libwebpenc_common.c (external libwebp encoder). Not compiled into Qt's avcodec-63.dll (verified absent), and the app never encodes video."
+    },
+    {
+      "id": "CVE-2026-125208", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavcodec/v4l2_buffers.c (Linux V4L2). Not compiled in (--disable-v4l2-m2m, Windows MSVC build)."
+    },
+    {
+      "id": "CVE-2026-125210", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavcodec/libaribcaption.c (external ARIB caption decoder). Not compiled into Qt's avcodec-63.dll (verified absent), and videoprobe refuses non-text subtitles."
+    },
+    {
+      "id": "CVE-2026-125211", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavcodec/libaribcaption.c (external ARIB caption decoder). Not compiled into Qt's avcodec-63.dll (verified absent), see CVE-2026-125210."
+    },
+    {
+      "id": "CVE-2026-125212", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavcodec/videotoolboxenc.c (macOS VideoToolbox encoder). Not compiled into Qt's Windows avcodec-63.dll (verified absent), and the app never encodes."
+    },
+    {
+      "id": "CVE-2026-125219", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavcodec/vdpau_hevc.c (Linux VDPAU). Not compiled into Qt's Windows MSVC avcodec-63.dll (verified absent)."
+    },
+    {
+      "id": "CVE-2026-125235", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavcodec/qsvenc.c (Intel QSV encoder). Not compiled into Qt's avcodec-63.dll (verified absent), and the app never encodes."
+    },
+    {
+      "id": "CVE-2026-125248", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavcodec/ffv1enc_vulkan.c. Not compiled in (--disable-vulkan), and the app never encodes."
+    },
+    {
+      "id": "CVE-2026-125249", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavcodec/vulkan_decode.c. Not compiled in (--disable-vulkan)."
+    },
+    {
+      "id": "CVE-2026-125256", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "ff_llvidenc_diff_bytes_rvv() (RISC-V RVV assembly in Huffyuv encoder). Windows x86_64 build only, and the app never encodes."
+    },
+    {
+      "id": "CVE-2026-125262", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavcodec/lcevcdec.c (gated on CONFIG_LIBLCEVC_DEC). Not compiled into Qt's avcodec-63.dll (verified no LCEVC_CreateDecoder/SendDecoderEnhancementData symbols)."
+    },
+    {
+      "id": "CVE-2026-135706", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavformat/libmodplug.c. Not compiled into Qt's avformat-63.dll (verified absent), and container check refuses modplug. Fixed in FFmpeg 9.1."
+    },
+    {
+      "id": "CVE-2026-135723", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavformat/imf_cpl.c. Not compiled into Qt's avformat-63.dll (verified absent, requires libxml2), and container check refuses IMF. Fixed in FFmpeg 9.1."
+    },
+    {
+      "id": "CVE-2026-125181", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavcodec/flicvideo.c (#if HAVE_BIGENDIAN only; verified in FFmpeg 9.0.2 source). Windows x64 is little-endian, and videoprobe refuses flic before find_info."
+    },
+    {
+      "id": "CVE-2026-125213", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavcodec/psd.c (32-bit size_t overflow only; verified 64-bit size_t on Windows x64). Also unreachable: PSD opens with psd-tools, and FFmpeg psd codec is refused by videoprobe."
+    },
+    {
+      "id": "CVE-2026-125214", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavcodec/pcm-bluray.c (#if HAVE_BIGENDIAN only; verified in FFmpeg 9.0.2 source). Windows x64 is little-endian, and videoprobe refuses pcm_bluray."
+    },
+    {
+      "id": "CVE-2026-125222", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavcodec/hapdec.c (32-bit size_t overflow only; verified 64-bit size_t on Windows x64). Also refused by videoprobe codec allow-list before find_info."
+    },
+    {
+      "id": "CVE-2026-125227", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavcodec/cbs_jpeg.c (32-bit size_t overflow only; verified 64-bit on Windows x64). Also only called by CBS bitstream filters/VA-API MJPEG encoder, never during playback."
+    },
+    {
+      "id": "CVE-2026-125251", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavcodec/vvc/refs.c (32-bit size_t overflow only; verified 64-bit on Windows x64). Also refused by videoprobe codec allow-list."
+    },
+    {
+      "id": "CVE-2026-125218", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavcodec/pngenc.c (APNG encoder). Media Reader x is view-only and never invokes FFmpeg encoders."
+    },
+    {
+      "id": "CVE-2026-125229", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavcodec/huffyuvenc.c (Huffyuv encoder). Media Reader x is view-only and never invokes FFmpeg encoders."
+    },
+    {
+      "id": "CVE-2026-125233", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavcodec/dvbsubenc.c (DVB subtitle encoder). Media Reader x is view-only and never invokes FFmpeg encoders."
+    },
+    {
+      "id": "CVE-2026-125250", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavcodec/gif.c (GIF encoder). Media Reader x is view-only and never invokes FFmpeg encoders."
+    },
+    {
+      "id": "CVE-2026-125257", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavcodec/nellymoserenc.c (Nellymoser audio encoder). Media Reader x is view-only and never invokes FFmpeg encoders."
+    },
+    {
+      "id": "CVE-2026-125259", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavcodec/proresenc_kostya.c (ProRes encoder). Media Reader x is view-only and never invokes FFmpeg encoders."
+    },
+    {
+      "id": "CVE-2026-125260", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavcodec/exrenc.c (EXR encoder). Media Reader x is view-only and never invokes FFmpeg encoders."
+    },
+    {
+      "id": "CVE-2026-135709", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavformat/oggenc.c (Ogg muxer). Media Reader x is view-only and never invokes FFmpeg muxers. Fixed in FFmpeg 9.1."
+    },
+    {
+      "id": "CVE-2026-135722", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavformat/wavenc.c (WAV muxer). Media Reader x is view-only and never invokes FFmpeg muxers. Fixed in FFmpeg 9.1."
+    },
+    {
+      "id": "CVE-2026-125241", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavcodec/flicvideo.c (FLIC decoder). Although MOV/AVI/MKV can tag AV_CODEC_ID_FLIC, videoprobe.py inspects header streams before avformat_find_stream_info and refuses flic (not in ALLOWED['video']); flic cannot appear as a late stream in TS/PS/FLV/Ogg."
+    },
+    {
+      "id": "CVE-2026-125269", "package": "ffmpeg", "version": "9.0.2", "expires": "2027-02-15",
+      "reason": "libavcodec/cbs_sei.c (cbs_sei_delete_message double free). Verified in FFmpeg 9.0.2 source and Qt 6.12.1 ffmpegmediaplugin.dll: called only by the h264_metadata bitstream filter, which Qt video playback never invokes."
     }
   ]
 }
