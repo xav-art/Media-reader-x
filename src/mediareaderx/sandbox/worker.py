@@ -96,6 +96,7 @@ def _grab_frame(f: BinaryIO, ext: str, side: int, skip_frame: bool):
             if skip_frame:
                 loop.quit()
                 return
+            player.setActiveAudioTrack(-1)  # a sound track without a decoder would end the grab
             player.setPosition(min(1000, player.duration() // 10))  # past black fade-in frames
             player.play()
         elif st in (status.InvalidMedia, status.EndOfMedia):

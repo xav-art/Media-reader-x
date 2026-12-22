@@ -132,6 +132,10 @@ uses a listed codec:
   subtitle stream, in the helper and again in the app's player, even though the app never shows subtitles.
   So videos with DVD, Blu-ray or DVB picture subtitles are refused.
 
+One sound codec off the list does not block a video: Apple spatial audio (`apple_apac`), which iPhone 16 and
+later record next to a normal AAC track. The bundled FFmpeg has no decoder for it, so nothing decodes it: the
+player uses the next sound track, or plays without sound if there is none. A test fails if a Qt update adds a decoder.
+
 Data and attachment streams are never decoded. A crash during the check ends only the checker, and the
 video does not play.
 

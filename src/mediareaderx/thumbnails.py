@@ -249,6 +249,7 @@ class VideoThumbnailer(QObject):
                 return
             # Skip a second in (or 10%) to avoid black fade-in frames.
             self._start_pos = min(1000, self._player.duration() // 10)
+            self._player.setActiveAudioTrack(-1)  # a sound track without a decoder would end the grab
             self._player.setPosition(self._start_pos)
             self._player.play()
         elif status == QMediaPlayer.MediaStatus.InvalidMedia:

@@ -19,6 +19,8 @@ Faster (measured from source, old and new in turn on one PC):
 
 Fixed:
 
+- Videos from iPhone 16 and later, which have an extra spatial audio track, did not open. They now play with their
+  normal sound track.
 - The thumbnail strip and the speed button kept the old colours after a theme change.
 - A click on the video position bar moved the handle but not the video.
 - A file name that starts with a superscript digit could stop a folder from opening.

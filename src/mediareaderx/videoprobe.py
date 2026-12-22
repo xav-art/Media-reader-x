@@ -4,7 +4,8 @@ Qt plays video with its bundled FFmpeg, which has about 500 decoders. The contai
 limits the demuxers; this module limits the codecs. It opens the file with the demuxer content.py picked,
 through a read function (no path, no protocol: it runs inside a protected helper on a handle it was given),
 runs FFmpeg's stream analysis (which decodes a few frames, inside the helper) and lists every stream.
-The app plays a video only when every audio, video and subtitle stream uses a codec on the list.
+The app plays a video only when every audio, video and subtitle stream uses a codec on the list, or is a
+sound track that FFmpeg has no decoder for (NO_DECODER).
 
 The FFmpeg structures are read at fixed offsets that have not changed since FFmpeg 6 (AVFormatContext.pb,
 nb_streams, streams; AVStream.codecpar; AVCodecParameters.codec_type, codec_id). The self-test checks them
@@ -35,6 +36,11 @@ ALLOWED = {
     "subtitle": frozenset({"mov_text", "subrip", "webvtt", "ass", "text"}),
 }
 NEVER_DECODED = frozenset({"data", "attachment"})
+# Sound tracks that FFmpeg names but has no decoder for, so nothing can decode them. The player skips
+# such a track (video_view._skip_sound_track): it uses the next one, or plays without sound.
+# iPhone 16 and later record spatial sound (apple_apac) next to a normal AAC track. A test checks that the bundled
+# FFmpeg still has no decoder for these: if a Qt update adds one, review it like any codec on the list above.
+NO_DECODER = frozenset({("audio", "apple_apac")})
 MAX_STREAMS = 32  # more streams than this: refused (counted with FFmpeg's own limit, so none is hidden)
 # Containers that can add streams after the header (MPEG-TS and PS, FLV, chained Ogg): before playback, read this
 # much further so that streams appearing later are on the list too. MP4, MKV, AVI and WMV declare them up front.
@@ -158,8 +164,7 @@ def streams(f: BinaryIO, size: int, demuxer: str, scan_bytes: int = 0) -> list[t
         # opens any decoder (that matters most when this runs in the app, with protection off).
         early = _list(av, ctx)
         if early is not None and (len(early) > MAX_STREAMS or any(
-                name != "none" and kind not in NEVER_DECODED and name not in ALLOWED.get(kind, frozenset())
-                for kind, name in early)):
+                name != "none" and not _accepted(kind, name) for kind, name in early)):
             return early  # refused for sure: never analysed
         if av["find_info"](ctx, None) < 0:
             raise ProbeError("no stream information")
@@ -207,14 +212,18 @@ def _list(av, ctx) -> list[tuple[str, str]] | None:
     return found
 
 
+def _accepted(kind: str, name: str) -> bool:
+    """The stream uses a codec on the list, or is one that is never decoded."""
+    return kind in NEVER_DECODED or (kind, name) in NO_DECODER or name in ALLOWED.get(kind, frozenset())
+
+
 def refusal(found: list[tuple[str, str]]) -> str | None:
     """None when every decoded stream uses an allowed codec, else the user-facing reason."""
     if len(found) > MAX_STREAMS:
         return REFUSED.format(what=f"more than {MAX_STREAMS} streams")
     if not found or not any(kind == "video" for kind, _name in found):
         return DAMAGED
-    bad = sorted({name for kind, name in found
-                  if kind not in NEVER_DECODED and name not in ALLOWED.get(kind, frozenset())})
+    bad = sorted({name for kind, name in found if not _accepted(kind, name)})
     if bad:
         what = ", ".join(n[:24] for n in bad[:3])
         return REFUSED.format(what=what)

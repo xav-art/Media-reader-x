@@ -227,6 +227,130 @@ def test_codec_list():
     assert videoprobe.refusal([("attachment", "ttf"), ("video", "vp9")]) is None
 
 
+@pytest.mark.parametrize("sound", [("aac", "apac"), ("apac", "aac"), ("apac", "apac", "aac"), ("apac",)])
+def test_iphone_spatial_audio_track_does_not_block_the_video(tmp_path, qapp, sound):
+    """iPhone 16 records an Apple spatial audio track (apac) next to the AAC track. Whatever the order, the video
+    plays with the AAC track, or without sound when there is none."""
+    from PySide6.QtMultimedia import QMediaPlayer
+    from test_gui import wait_until
+
+    from mediareaderx.thumbnails import VideoThumbnailer
+    from mediareaderx.widgets.video_view import VideoView
+
+    path = tmp_path / "iphone.mov"
+    _iphone_video(path, sound)
+    with path.open("rb") as f:
+        found = videoprobe.streams(f, path.stat().st_size, "mov")
+    names = {"aac": "aac", "apac": "apple_apac"}
+    assert found == [("video", "mpeg4")] + [("audio", names[s]) for s in sound]
+    assert sandbox.check_video(path) is None
+    frame, duration = sandbox.video_thumbnail(path)
+    assert frame is not None and duration > 0
+
+    thumbs, results = VideoThumbnailer(), []  # the strip's fallback when protected decoding is off
+    thumbs.ready.connect(lambda *_a: results.append("ready"))
+    thumbs.failed.connect(lambda *_a: results.append("failed"))
+    thumbs.request(str(path))
+    assert wait_until(lambda: results) and results == ["ready"]
+
+    view, failures = VideoView(), []
+    view.failed.connect(failures.append)
+    view.open(path)
+    assert wait_until(lambda: view.player.mediaStatus() == QMediaPlayer.MediaStatus.EndOfMedia)
+    assert failures == []
+    assert view.player.activeAudioTrack() == (sound.index("aac") if "aac" in sound else -1)
+    view.stop()
+
+
+def _iphone_video(path, sound):
+    """A small MOV whose sound tracks are "aac" or "apac" (an AAC track with its sample entry renamed)."""
+    import av
+    import numpy as np
+
+    with av.open(str(path), "w", format="mov") as c:
+        video = c.add_stream("mpeg4", rate=10)
+        video.width, video.height, video.pix_fmt = 32, 16, "yuv420p"
+        streams = [c.add_stream("aac", rate=48000) for _ in sound]
+        for i in range(10):
+            frame = av.VideoFrame.from_ndarray(np.zeros((16, 32, 3), np.uint8), format="rgb24")
+            frame.pts = i
+            c.mux(video.encode(frame))
+        c.mux(video.encode())
+        for stream in streams:
+            for i in range(47):
+                frame = av.AudioFrame.from_ndarray(np.zeros((2, 1024), np.float32), format="fltp", layout="stereo")
+                frame.sample_rate, frame.pts = 48000, i * 1024
+                c.mux(stream.encode(frame))
+            c.mux(stream.encode())
+    data = path.read_bytes()
+    table = data.index(b"stsd")  # the video track's
+    for name in sound:
+        table = data.index(b"stsd", table + 4)
+        if name == "apac":
+            entry = data.index(b"mp4a", table)
+            settings = data.index(b"esds", entry)  # the AAC settings, which would win over the tag
+            data = data[:entry] + b"apac" + data[entry + 4:settings] + b"free" + data[settings + 4:]
+    path.write_bytes(data)
+
+
+def test_a_video_error_is_still_shown_when_the_sound_format_is_unknown_to_qt(tmp_path, qapp):
+    """Skipping sound tracks after an error must not hide a picture that cannot be decoded."""
+    import av
+    import numpy as np
+    from test_gui import wait_until
+
+    from mediareaderx.widgets.video_view import VideoView
+
+    path = tmp_path / "broken.mkv"
+    with av.open(str(path), "w", format="matroska") as c:
+        video = c.add_stream("mpeg4", rate=10)
+        video.width, video.height, video.pix_fmt = 64, 48, "yuv420p"
+        sound = [c.add_stream("pcm_s16le", rate=48000, layout="stereo") for _ in range(2)]
+        for i in range(10):
+            frame = av.VideoFrame.from_ndarray(np.zeros((48, 64, 3), np.uint8), format="rgb24")
+            frame.pts = i
+            c.mux(video.encode(frame))
+            for stream in sound:
+                samples = av.AudioFrame.from_ndarray(np.zeros((1, 9600), np.int16), format="s16", layout="stereo")
+                samples.sample_rate, samples.pts = 48000, i * 4800
+                c.mux(stream.encode(samples))
+        c.mux(video.encode())
+    data = path.read_bytes()
+    assert b"V_MPEG4/ISO/ASP" in data and b"A_PCM/INT/LIT" in data
+    # Theora without its headers: the decoder cannot open. Big-endian PCM: Qt has no name for it.
+    data = data.replace(b"V_MPEG4/ISO/ASP", b"V_THEORA".ljust(15, b"\0")).replace(b"A_PCM/INT/LIT", b"A_PCM/INT/BIG")
+    path.write_bytes(data)
+    view, failures = VideoView(), []
+    view.failed.connect(failures.append)
+    view.open(path)
+    assert wait_until(lambda: failures)
+    wait_until(lambda: False, 500)  # nothing more may follow
+    assert len(failures) == 1
+    assert view.player.activeAudioTrack() == -1  # both sound tracks were tried first
+    view.stop()
+
+
+def test_codecs_accepted_without_a_decoder_really_have_none():
+    """If a Qt update adds a decoder, the codec needs a review before it stays accepted."""
+    import ctypes
+    from pathlib import Path
+
+    import PySide6
+
+    class Descriptor(ctypes.Structure):
+        _fields_ = [("id", ctypes.c_int), ("type", ctypes.c_int)]
+
+    (dll,) = Path(PySide6.__file__).parent.glob("avcodec-*.dll")
+    codec = ctypes.CDLL(str(dll))
+    by_name, find = codec.avcodec_descriptor_get_by_name, codec.avcodec_find_decoder
+    by_name.restype, by_name.argtypes = ctypes.POINTER(Descriptor), [ctypes.c_char_p]
+    find.restype, find.argtypes = ctypes.c_void_p, [ctypes.c_int]
+    assert find(by_name(b"aac").contents.id)  # the lookup works
+    for _kind, name in videoprobe.NO_DECODER:
+        assert not find(by_name(name.encode()).contents.id), name
+    assert videoprobe.refusal([("video", "h264"), ("audio", "apac")]) is not None  # another codec, has a decoder
+
+
 def test_uninstall_entry_point_removes_the_profiles(monkeypatch):
     from mediareaderx import app
 

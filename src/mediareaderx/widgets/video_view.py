@@ -346,7 +346,24 @@ class VideoView(QWidget):
         elif status == QMediaPlayer.MediaStatus.InvalidMedia:
             self.failed.emit("This video could not be played. The file may be damaged or use an unsupported codec.")
 
-    def _on_error(self, _error, message: str) -> None:
+    def _skip_sound_track(self) -> bool:
+        """After an error: when the active sound track is in a format Qt does not know (Apple spatial audio, see
+        videoprobe.NO_DECODER), use the next track, or play without sound. False when the sound is not the cause."""
+        from PySide6.QtMultimedia import QMediaFormat, QMediaMetaData
+
+        active, tracks = self.player.activeAudioTrack(), self.player.audioTracks()
+        unknown = QMediaFormat.audioCodecName(QMediaFormat.AudioCodec.Unspecified)
+        if not 0 <= active < len(tracks) or tracks[active].stringValue(QMediaMetaData.Key.AudioCodec) != unknown:
+            return False
+        log.info("Sound track %d cannot be decoded: skipped", active)
+        self.player.setActiveAudioTrack(active + 1 if active + 1 < len(tracks) else -1)
+        return True
+
+    def _on_error(self, error, message: str) -> None:
+        from PySide6.QtMultimedia import QMediaPlayer
+
+        if error == QMediaPlayer.Error.FormatError and self._skip_sound_track():
+            return
         self.failed.emit(message or "Playback failed.")
 
     def metadata_items(self) -> list[MetaItem]:
