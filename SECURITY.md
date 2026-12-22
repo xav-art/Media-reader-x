@@ -26,7 +26,7 @@ Open a private [security advisory](https://github.com/xav-art/Media-reader-x/sec
 
 - Pinned dependencies (`requirements.txt`), built with Python 3.14.
 - A CycloneDX SBOM with every build. It lists the Python packages and the native libraries inside them, each with its version (read from the build environment) and a CPE id where NVD has one, so Dependency-Track, Defender Vulnerability Management or grype can match CVEs. Libraries compiled into Qt show no version in the binaries; their versions come from Qt's attribution files (`packaging/sbom-declared.json`).
-- `build.ps1` runs `pip-audit` on the pinned requirements and `grype` on the SBOM. Any High or Critical finding stops the build, unless `packaging/vuln-exceptions.json` has an entry for that CVE, package and exact version. Each entry gives the reason and an expiry date, after which the build fails again.
+- `build.ps1` runs `pip-audit` on the pinned requirements and `grype` on the SBOM. Any High or Critical finding stops the build, unless `packaging/vuln-exceptions.json` has an entry for that CVE, package and exact version. Each entry gives the reason and an expiry date, after which the build fails again. `pip-audit` stops the build on a finding of any severity; its exceptions are in the `pip_audit` list of the same file, with the same rules.
 
 ## Fortnightly security routine
 

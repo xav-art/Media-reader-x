@@ -27,6 +27,8 @@ documents have the details.
     removed from every line, also from error messages, so a log can go into a support ticket.
   - `selftest.txt`: only after `MediaReaderX.exe --self-test`.
   - No thumbnail or picture cache on disk. Previews stay in memory.
+  - The start screen shows pictures of up to 6 recent files, so they are visible when the app opens. "Clear list"
+    or turning off "Remember recent files and folders" removes them.
 - Protected decoding (from 1.6) adds AppContainer profiles for the helper processes (up to 16, under
   `%LOCALAPPDATA%\Packages\xav-art.mediareaderx.helper.N`) and one permission entry on the install folder
   (read and execute for the app's own capability). The uninstaller removes both. See [SANDBOX.md](SANDBOX.md).

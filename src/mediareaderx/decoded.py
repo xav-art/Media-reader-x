@@ -30,6 +30,7 @@ class DecodedImage:
     exif_bytes: bytes | None = None  # original EXIF, reused by Save as
     full_size: QSize | None = None  # the picture's real size when the frames are a smaller screen copy
     notice: str | None = None  # set when the content is another format than the extension says
+    small: QImage | None = None  # a copy for the thumbnail strip, made by the thread that decoded
 
     @property
     def size(self) -> QSize:

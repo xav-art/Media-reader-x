@@ -34,6 +34,7 @@ class ImageView(QGraphicsView):
         self.setDragMode(QGraphicsView.DragMode.ScrollHandDrag)
         self.setTransformationAnchor(QGraphicsView.ViewportAnchor.AnchorUnderMouse)
         self.setFrameShape(QFrame.Shape.NoFrame)
+        self.setObjectName("canvas")  # its colour comes from the theme; full screen paints black over it
         self.setAccessibleName("Image canvas")
         self._fit = True
         self._image: DecodedImage | None = None

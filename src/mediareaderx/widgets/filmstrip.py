@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import OrderedDict
+from functools import lru_cache
 from pathlib import Path
 
 from PySide6.QtCore import (QEvent, QItemSelectionModel, QObject, QPointF, QRectF, QRunnable, QSize, Qt, QThreadPool,
@@ -10,12 +11,12 @@ from PySide6.QtCore import (QEvent, QItemSelectionModel, QObject, QPointF, QRect
 from PySide6.QtGui import QColor, QFont, QIcon, QImage, QPainter, QPixmap, QPolygonF
 from PySide6.QtWidgets import QAbstractItemView, QDockWidget, QListView, QListWidget, QListWidgetItem, QWidget
 
-from mediareaderx import sandbox, ui_text
-from mediareaderx.formats import MediaKind, kind_of
+from mediareaderx import icons, sandbox, ui_text
+from mediareaderx.formats import MediaKind, ext_of, kind_of
+from mediareaderx.metadata import fmt_ms
 from mediareaderx.sandbox import make_thumbnail  # protected helpers
-from mediareaderx.theme import CORAL
+from mediareaderx.theme import Tokens, tokens
 from mediareaderx.video_thumbs import ProtectedVideoThumbnailer
-from mediareaderx.widgets.video_view import fmt_ms
 
 ICON = QSize(112, 84)
 GRID = QSize(124, 96)
@@ -23,30 +24,44 @@ TILE_SCALE = 2  # tiles are drawn at 2x so badges stay sharp at 150-200% display
 CACHE_LIMIT = 300  # finished tiles kept in memory (about 150 KB each at 2x)
 PATH_ROLE = Qt.ItemDataRole.UserRole
 SCROLLBAR_PX = 8
-# The open file gets a coral ring (brand accent); a thin scrollbar keeps the strip quiet.
-STRIP_STYLE = f"""
-QListWidget {{ border: none; }}
+# These need the whole file decoded for a thumbnail, as the viewer does (JPEG and RAW files carry a preview).
+SLOW_THUMB_EXTS = frozenset({".heic", ".heif", ".hif", ".avif", ".jxl"})
+
+
+def strip_style(t: Tokens) -> str:
+    """The open file gets a coral ring (brand accent); a thin scrollbar keeps the strip quiet."""
+    return f"""
+QListWidget {{ border: none; background: {t.canvas}; }}
 QListWidget::item {{ border: 3px solid transparent; border-radius: 8px; padding: 2px; }}
-QListWidget::item:selected {{ border: 3px solid {CORAL}; background: transparent; }}
-QListWidget::item:hover:!selected {{ border: 3px solid palette(mid); }}
+QListWidget::item:selected {{ border: 3px solid {t.ring}; background: transparent; }}
+QListWidget::item:hover:!selected {{ border: 3px solid {t.outline}; }}
 QScrollBar:horizontal {{ height: {SCROLLBAR_PX}px; background: transparent; margin: 0; }}
-QScrollBar::handle:horizontal {{ background: palette(mid); border-radius: 4px; min-width: 48px; }}
+QScrollBar::handle:horizontal {{ background: {t.outline}; border-radius: 3px; min-width: 48px; margin: 1px 0; }}
+QScrollBar::handle:horizontal:hover {{ background: {t.muted}; }}
 QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {{ width: 0; }}
 QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal {{ background: none; }}
 """
+
 
 _EXT_LABELS = {"jpeg": "JPG", "jpe": "JPG", "jfif": "JPG", "tiff": "TIF", "hif": "HEIF", "svgz": "SVG"}
 
 
 def format_label(path: Path, duration_ms: int = 0) -> str:
     """Badge text: RAW for camera files, the format otherwise, plus video length when known."""
-    if kind_of(path) is MediaKind.RAW:
-        return "RAW"
-    ext = path.suffix.lower().lstrip(".")
-    label = _EXT_LABELS.get(ext, ext.upper())
-    if kind_of(path) is MediaKind.VIDEO and duration_ms > 0:
-        return f"{label}  {fmt_ms(duration_ms)}"
-    return label
+    label, video = _badge(ext_of(path))
+    return f"{label}  {fmt_ms(duration_ms)}" if video and duration_ms > 0 else label
+
+
+@lru_cache(maxsize=256)
+def _badge(ext: str) -> tuple[str, bool]:
+    """(badge text, is it a video) for an extension: a folder has thousands of files and a few extensions."""
+    kind = kind_of("file" + ext)
+    name = ext.lstrip(".")
+    return "RAW" if kind is MediaKind.RAW else _EXT_LABELS.get(name, name.upper()), kind is MediaKind.VIDEO
+
+
+def is_video(path: str | Path) -> bool:
+    return _badge(ext_of(path))[1]
 
 
 class _ThumbSignals(QObject):
@@ -71,8 +86,9 @@ class _ThumbTask(QRunnable):
             pass  # the strip was destroyed while this thumbnail decoded
 
 
-def compose_tile(img: QImage | None, label: str, video: bool) -> QIcon:
-    """Draw the thumbnail (or a placeholder) with its format badge and, for video, a play mark."""
+def compose_tile(img: QImage | None, label: str, video: bool, failed: bool = False) -> QIcon:
+    """Draw the thumbnail (or a placeholder) with its format badge and, for video, a play mark. ``failed``: no
+    picture will come, so the tile says so instead of looking as if it still loads."""
     w, h = ICON.width() * TILE_SCALE, ICON.height() * TILE_SCALE
     tile = QImage(w, h, QImage.Format.Format_ARGB32_Premultiplied)
     tile.fill(Qt.GlobalColor.transparent)
@@ -85,8 +101,11 @@ def compose_tile(img: QImage | None, label: str, video: bool) -> QIcon:
         p.drawImage(area, scaled)
     else:
         area = QRectF(0, 0, w, h)
-        p.fillRect(area, QColor(128, 128, 128, 60))
-    if video:
+        p.fillRect(area, QColor(tokens().tile))
+        if failed:
+            side = h * 0.36
+            icons.icon("problem", tokens().muted).paint(p, QRectF((w - side) / 2, h * 0.2, side, side).toRect())
+    if video and not failed:
         r = max(10.0, min(area.width(), area.height()) / 5)
         c = area.center()
         p.setPen(Qt.PenStyle.NoPen)
@@ -126,7 +145,6 @@ class Filmstrip(QDockWidget):
         self.setFeatures(QDockWidget.DockWidgetFeature.DockWidgetClosable)
         self.setTitleBarWidget(QWidget(self))  # no title bar: T or View > Thumbnail strip toggles it
         self.list = QListWidget(self)
-        self.list.setStyleSheet(STRIP_STYLE)
         self.list.setViewMode(QListView.ViewMode.IconMode)
         self.list.setFlow(QListView.Flow.LeftToRight)
         self.list.setWrapping(False)
@@ -154,23 +172,68 @@ class Filmstrip(QDockWidget):
         self._tasks: dict[str, _ThumbTask] = {}  # queued or running image thumbnails
         self._video_pending: set[str] = set()
         self._failed: set[str] = set()  # no thumbnail possible: do not retry
+        self._no_picture: set[str] = set()  # videos: the last try gave nothing, the next one may
+        self._expected: frozenset[str] = frozenset()  # the viewer decodes these now and offers its picture
         self._releasing: set[str] = set()  # moving to the Recycle Bin: do not open
         # One shared placeholder per (badge, video): 5 000 files cost a few tiles, not 731 MB.
-        self._placeholders: dict[tuple[str, bool], QIcon] = {}
+        self._placeholders: dict[tuple[str, bool, bool], QIcon] = {}
+        self.restyle()
         self._pool = QThreadPool(self)
         self._pool.setMaxThreadCount(2)
         self._signals = _ThumbSignals(self)
         self._signals.done.connect(self._on_thumb)
         self._video = ProtectedVideoThumbnailer(self)
         self._video.ready.connect(self._on_video_thumb)
-        self._video.failed.connect(self._video_pending.discard)
+        self._video.failed.connect(self._on_video_failed)
 
     # -- public API ------------------------------------------------------------
-    def _placeholder(self, label: str, video: bool) -> QIcon:
-        key = (label, video)
+    def _placeholder(self, label: str, video: bool, failed: bool = False) -> QIcon:
+        key = (label, video, failed)
         if key not in self._placeholders:
-            self._placeholders[key] = compose_tile(None, label, video)
+            self._placeholders[key] = compose_tile(None, label, video, failed)
         return self._placeholders[key]
+
+    def restyle(self) -> None:
+        """The theme changed."""
+        self.list.setStyleSheet(strip_style(tokens()))
+        self._placeholders.clear()
+        for path, row in self._rows.items():
+            if path not in self._cache:
+                self.list.item(row).setIcon(self._empty_tile(path))
+
+    def _empty_tile(self, path: str) -> QIcon:
+        return self._placeholder(*_badge(ext_of(path)), failed=path in self._failed or path in self._no_picture)
+
+    def _mark_failed(self, path: str) -> None:
+        self._failed.add(path)
+        self._show_empty(path)
+
+    def _on_video_failed(self, path: str) -> None:
+        self._video_pending.discard(path)
+        self._no_picture.add(path)
+        self._show_empty(path)
+
+    def _show_empty(self, path: str) -> None:
+        item = self._item(path)
+        if item is not None:
+            item.setIcon(self._empty_tile(path))
+
+    def expect(self, paths) -> None:
+        """The viewer is about to decode ``paths``. A slow format is then not decoded a second time here: its
+        thumbnail comes with ``offer``. Call with nothing when those decodes will not happen."""
+        self._expected = frozenset(str(p) for p in paths if ext_of(p) in SLOW_THUMB_EXTS)
+
+    def refresh(self) -> None:
+        """Ask for the visible thumbnails that have none yet."""
+        self._request_visible()
+
+    def offer(self, path: str, img: QImage | None) -> None:
+        """A small copy of a picture the viewer decoded, or None when it could not: then try here as usual."""
+        self._expected -= {path}
+        if img is None:
+            self._request_visible()
+        elif path in self._rows and path not in self._cache and path not in self._releasing:
+            self._on_thumb(path, img)
 
     def set_files(self, files: list[Path], current: int) -> None:
         if files != self._files:
@@ -182,9 +245,8 @@ class Filmstrip(QDockWidget):
             self.list.clear()
             for path in self._files:
                 key = str(path)
-                is_video = kind_of(path) is MediaKind.VIDEO
-                label = format_label(path)
-                icon = self._cache.get(key) or self._placeholder(label, is_video)
+                label, _is_video = _badge(ext_of(key))
+                icon = self._cache.get(key) or self._empty_tile(key)
                 item = QListWidgetItem(icon, "")
                 item.setData(PATH_ROLE, key)
                 item.setToolTip(ui_text.tooltip(path.name))
@@ -227,6 +289,7 @@ class Filmstrip(QDockWidget):
     def invalidate(self, path: Path) -> None:
         self._cache.pop(str(path), None)
         self._failed.discard(str(path))
+        self._no_picture.discard(str(path))
 
     # -- thumbnail loading -------------------------------------------------------
     def _cancel_offscreen(self) -> None:
@@ -250,7 +313,7 @@ class Filmstrip(QDockWidget):
         for i in order:
             key = str(self._files[i])
             if (key in self._cache or key in self._tasks or key in self._video_pending or key in self._failed
-                    or key in self._releasing):
+                    or key in self._releasing or key in self._expected):
                 continue
             if kind_of(key) is MediaKind.VIDEO:
                 self._video_pending.add(key)
@@ -269,14 +332,14 @@ class Filmstrip(QDockWidget):
         return self.list.item(row) if row is not None else None
 
     def _store(self, path: str, icon: QIcon) -> None:
+        self._no_picture.discard(path)
         self._cache[path] = icon
         self._cache.move_to_end(path)
         while len(self._cache) > CACHE_LIMIT:
             old, _icon = self._cache.popitem(last=False)
             item = self._item(old)
             if item is not None:  # give the memory back: the item showed the evicted icon
-                p = Path(old)
-                item.setIcon(self._placeholder(format_label(p), kind_of(p) is MediaKind.VIDEO))
+                item.setIcon(self._empty_tile(old))
         item = self._item(path)
         if item is not None:
             item.setIcon(icon)
@@ -284,7 +347,7 @@ class Filmstrip(QDockWidget):
     def _on_thumb(self, path: str, img: QImage | None) -> None:
         self._tasks.pop(path, None)
         if img is None:
-            self._failed.add(path)
+            self._mark_failed(path)
             return
         self._store(path, compose_tile(img, format_label(Path(path)), video=False))
 

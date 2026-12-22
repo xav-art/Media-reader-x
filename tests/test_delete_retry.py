@@ -13,8 +13,9 @@ import pytest
 from PySide6.QtCore import QCoreApplication, QElapsedTimer, QFile, QTimer
 from PySide6.QtWidgets import QMessageBox
 
-from mediareaderx import main_window
-from mediareaderx.main_window import MainWindow, _move_to_trash
+from mediareaderx import window_files
+from mediareaderx.main_window import MainWindow
+from mediareaderx.window_files import _move_to_trash
 
 
 def _remove(path):
@@ -49,7 +50,7 @@ def test_our_own_events_run_while_waiting(qapp, jpg, monkeypatch):
 
 
 def test_a_lasting_lock_gives_up_at_the_deadline(jpg, monkeypatch):
-    monkeypatch.setattr(main_window, "TRASH_WAIT_MS", 300)
+    monkeypatch.setattr(window_files, "TRASH_WAIT_MS", 300)
     monkeypatch.setattr(QFile, "moveToTrash", staticmethod(lambda path: False))
     t = QElapsedTimer()
     t.start()
@@ -97,7 +98,7 @@ def _open_photo(window, path):
 
 
 def test_live_photo_video_stays_when_the_photo_cannot_move(window, live, monkeypatch, _no_blocking_message_boxes):
-    monkeypatch.setattr(main_window, "TRASH_WAIT_MS", 100)
+    monkeypatch.setattr(window_files, "TRASH_WAIT_MS", 100)
     moved = []
     monkeypatch.setattr(QFile, "moveToTrash", staticmethod(lambda path: moved.append(path) or False))
     _open_photo(window, live / "IMG_0001.HEIC")
@@ -109,7 +110,7 @@ def test_live_photo_video_stays_when_the_photo_cannot_move(window, live, monkeyp
 
 
 def test_a_live_photo_video_that_cannot_move_is_reported(window, live, monkeypatch):
-    monkeypatch.setattr(main_window, "TRASH_WAIT_MS", 100)
+    monkeypatch.setattr(window_files, "TRASH_WAIT_MS", 100)
 
     def photo_only(path):
         if path.endswith(".MOV"):
@@ -163,7 +164,7 @@ def test_no_drop_opens_a_file_during_the_wait(window, monkeypatch):
 
 @pytest.mark.parametrize("unlocks", [True, False])
 def test_a_close_during_the_wait_happens_after_it(window, live, monkeypatch, unlocks):
-    monkeypatch.setattr(main_window, "TRASH_WAIT_MS", 300)
+    monkeypatch.setattr(window_files, "TRASH_WAIT_MS", 300)
     target = live / "sample.png"
     calls = []
 

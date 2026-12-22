@@ -1,5 +1,11 @@
 {
   "_comment": "Known vulnerabilities accepted for a limited time. Each entry names the CVE, the package and the exact version it applies to, why it does not affect Media Reader x or why no fix exists yet, and an expiry date. tools/vuln_scan.py fails the build after the expiry date, and an entry stops applying when the package version changes. Every entry was reviewed by an adversarial subagent before it was added.",
+  "pip_audit": [
+    {
+      "id": "CVE-2026-137940", "package": "pillow", "version": "13.0.0", "expires": "2027-01-31",
+      "reason": "Crash (no code execution) when ImageMath divides or takes the modulo of the integer INT32_MIN by -1. Fixed in 13.1.0, which is not on PyPI on 2026-12-22. Not reachable: the app never uses ImageMath, and its only user in the bundle, psd-tools _remove_white_background, divides floats by max(alpha, 1). Pictures also decode in a helper process, so a crash there cannot take the app down. Upgrade when 13.1.0 is out."
+    }
+  ],
   "exceptions": [
     {
       "id": "CVE-2021-30473", "package": "libaom", "version": "3.14.1", "expires": "2027-02-15",

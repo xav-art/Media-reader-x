@@ -134,3 +134,11 @@ def exif_items(exif: Image.Exif | None) -> list[MetaItem]:
     rows += [MetaItem("EXIF (all tags)", name, _fmt(value))
              for name, value in sorted(tags.items()) if name not in _SKIP_TAGS]
     return rows
+
+
+def fmt_ms(ms: int) -> str:
+    """A length of time as people write it: 0:04, 1:02:03."""
+    s = max(0, ms) // 1000
+    h, rem = divmod(s, 3600)
+    m, s = divmod(rem, 60)
+    return f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"

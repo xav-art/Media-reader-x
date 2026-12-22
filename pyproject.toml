@@ -35,7 +35,7 @@ version = { attr = "mediareaderx.__version__" }
 where = ["src"]
 
 [tool.setuptools.package-data]
-mediareaderx = ["assets/*"]
+mediareaderx = ["assets/*", "assets/ui/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

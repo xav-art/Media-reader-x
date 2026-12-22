@@ -80,7 +80,7 @@ def test_decode_maps_late_os_errors(tmp_path, qapp, monkeypatch):
 
 
 def test_unexpected_worker_error_reaches_the_screen(window, folder, monkeypatch):
-    import mediareaderx.main_window as mw
+    import mediareaderx.window_loading as mw
 
     monkeypatch.setattr(mw, "decode", lambda p: (_ for _ in ()).throw(RuntimeError("boom")))
     window.open_path(folder / "sample.png")
@@ -99,7 +99,7 @@ def test_rapid_navigation_shows_the_last_file(window, folder):
 
 
 def test_open_while_preloading_decodes_once(window, folder, monkeypatch):
-    import mediareaderx.main_window as mw
+    import mediareaderx.window_loading as mw
 
     calls = []
     real = mw.decode

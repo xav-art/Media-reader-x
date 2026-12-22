@@ -88,6 +88,9 @@ A reply that breaks a rule ends that helper, and the file shows as damaged.
   peak at about 400 MB together; a minute after browsing stops, one viewer and one checker remain (about
   70 MB). The app itself uses about 200 MB, most of it the preloaded neighbours that make next and previous
   instant. It no longer loads numpy, Pillow or any codec.
+- Start screen (1.7): once a helper runs, the thumbnail helper makes the pictures of up to 6 recent files, one at a
+  time. The user did not click these files, so this work never falls back to the app's own process, in any state.
+  Files on network drives and cloud-only files are not read. Opening a file stops the queue.
 - Time limits per request: thumbnail 20 s, video 25 s, screen copy 60 s, full resolution 120 s.
 - A checker handles one video, then exits, so its verdict depends only on that file.
 - Delete does not wait for helpers: their handles allow the move to the Recycle Bin.

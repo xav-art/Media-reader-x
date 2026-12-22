@@ -143,7 +143,9 @@ src/mediareaderx/
   recycle.py         Recycle Bin check before a delete
   ui_text.py         plain-text helpers: file text is never Qt rich text
   logging_setup.py   rotating log with path redaction
-  main_window.py     routing, threading, actions, settings
+  main_window.py     the window: opens a file, picks the view, keeps the settings
+  window_*.py        its parts: menus and actions, background decoding, file commands, full screen and slideshow
+  theme.py           colour tokens for both themes and the one stylesheet
   widgets/           image canvas, video player (Qt Multimedia, bundled FFmpeg), metadata dock, thumbnail strip, print dialog
 packaging/           PyInstaller spec, Inno Setup script, licence texts, source manifest
 tools/               sample, icon, notice, SBOM, source and README art generators

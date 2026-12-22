@@ -6,6 +6,7 @@ The installer's file-association list is generated from this module
 
 from __future__ import annotations
 
+import os
 from enum import Enum
 from pathlib import Path
 
@@ -65,9 +66,15 @@ VIDEO_FAMILIES: dict[str, tuple[str, ...]] = {
 }
 
 
+def ext_of(path: str | Path) -> str:
+    """The lower-case extension, as ``Path.suffix`` gives it. Works on the text, so listing thousands of files
+    does not build and parse a Path for each question."""
+    return os.path.splitext(path)[1].lower()
+
+
 def kind_of(path: str | Path) -> MediaKind | None:
     """Return the media kind for ``path`` based on its extension, or None."""
-    ext = Path(path).suffix.lower()
+    ext = ext_of(path)
     if ext in RAW_EXTS:
         return MediaKind.RAW
     if ext in SVG_EXTS:

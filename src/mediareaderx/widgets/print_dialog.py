@@ -7,17 +7,18 @@ from collections import OrderedDict
 from pathlib import Path
 
 from PySide6.QtCore import QMarginsF, QObject, QRectF, QRunnable, QSettings, QSize, Qt, QThreadPool, Signal
-from PySide6.QtGui import QImage, QPainter, QPalette, QPdfWriter, QTransform
+from PySide6.QtGui import QColor, QImage, QPainter, QPdfWriter, QTransform
 from PySide6.QtPrintSupport import QAbstractPrintDialog, QPrintDialog, QPrinter
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout,
                                QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QMessageBox, QProgressDialog,
                                QPushButton, QSpinBox, QToolButton, QVBoxLayout, QWidget)
 
-from mediareaderx import APP_NAME, ui_text
+from mediareaderx import APP_NAME, icons, ui_text
 from mediareaderx.logging_setup import describe_file
 from mediareaderx.printing import (MAX_MARGIN_MM, PDF_DPI, PER_PAGE, PAPER, Cell, PrintOptions, page_count,
                                    paginate, paper_mm, per_page_for, prepare_device, render_document, render_page)
 from mediareaderx.sandbox import make_thumbnail  # protected helpers
+from mediareaderx.theme import tokens
 
 log = logging.getLogger(__name__)
 
@@ -114,7 +115,7 @@ class PagePreview(QWidget):
     def paintEvent(self, _event) -> None:
         p = QPainter(self)
         paper = self.paper_rect()
-        p.fillRect(paper.translated(PAGE_SHADOW, PAGE_SHADOW), self.palette().color(QPalette.ColorRole.Shadow))
+        p.fillRect(paper.translated(PAGE_SHADOW, PAGE_SHADOW), QColor(tokens().border))
         p.fillRect(paper, PAPER)  # paper is white in both themes
         p.translate(paper.topLeft())
         render_page(p, QRectF(0, 0, paper.width(), paper.height()), paper.width() / paper_mm(
@@ -145,7 +146,9 @@ class PrintDialog(QDialog):
 
         # Pictures: a checklist of the folder, in folder order.
         self.list = QListWidget(self)
+        self.list.setObjectName("pictures")
         self.list.setAccessibleName("Pictures to print")
+        self.list.ensurePolished()  # the stylesheet sets the row height: apply it before the rows are laid out
         for path in files:
             item = QListWidgetItem(path.name)
             item.setData(PATH_ROLE, str(path))
@@ -171,12 +174,14 @@ class PrintDialog(QDialog):
         # Preview with page navigation.
         self.preview = PagePreview(self)
         self.prev_btn = QToolButton(self)
-        self.prev_btn.setArrowType(Qt.ArrowType.LeftArrow)
+        self.prev_btn.setObjectName("pager")
+        self.prev_btn.setIcon(icons.icon("prev", tokens().text))
         self.prev_btn.setToolTip("Previous page")
         self.prev_btn.setAccessibleName("Previous page")
         self.prev_btn.clicked.connect(lambda: self._step_page(-1))
         self.next_btn = QToolButton(self)
-        self.next_btn.setArrowType(Qt.ArrowType.RightArrow)
+        self.next_btn.setObjectName("pager")
+        self.next_btn.setIcon(icons.icon("next", tokens().text))
         self.next_btn.setToolTip("Next page")
         self.next_btn.setAccessibleName("Next page")
         self.next_btn.clicked.connect(lambda: self._step_page(1))
@@ -236,7 +241,9 @@ class PrintDialog(QDialog):
             box.toggled.connect(self._refresh)
 
         self.buttons = QDialogButtonBox(self)
-        self.print_btn = self.buttons.addButton("Print...", QDialogButtonBox.ButtonRole.AcceptRole)
+        self.print_btn = QPushButton("Print...", self)
+        self.print_btn.setObjectName("primary")  # before it joins the box, which applies the style
+        self.buttons.addButton(self.print_btn, QDialogButtonBox.ButtonRole.AcceptRole)
         self.pdf_btn = self.buttons.addButton("Save as PDF...", QDialogButtonBox.ButtonRole.ActionRole)
         self.buttons.addButton(QDialogButtonBox.StandardButton.Cancel)
         self.print_btn.setDefault(True)

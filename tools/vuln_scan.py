@@ -101,7 +101,8 @@ def main(argv: list[str]) -> int:
 
     data = json.loads((ROOT / "packaging" / "vuln-exceptions.json").read_text(encoding="utf-8"))
     exceptions = data["exceptions"]
-    causes = check_exceptions(exceptions, dt.date.today(), args.strict)
+    # The waivers of pip-audit (tools/pip_audit_waivers.py) expire too: report them here, but never apply them.
+    causes = check_exceptions([*exceptions, *data.get("pip_audit", [])], dt.date.today(), args.strict)
 
     args.work.mkdir(parents=True, exist_ok=True)
     report = args.work / "grype.json"

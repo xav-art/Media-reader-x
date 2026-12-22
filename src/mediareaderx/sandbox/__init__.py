@@ -786,11 +786,14 @@ def decode(path: str | Path, max_side: int | None = None) -> DecodedImage:
     return image
 
 
-def make_thumbnail(path: str | Path, side: int = 192):
-    """``thumbnails.make_thumbnail``, protected: a QImage or None."""
+def make_thumbnail(path: str | Path, side: int = 192, protected_only: bool = False):
+    """``thumbnails.make_thumbnail``, protected: a QImage or None. ``protected_only``: None instead of decoding
+    in this process on a PC where protected decoding does not work."""
     path = Path(path)
 
     def in_process():
+        if protected_only:
+            return None
         from mediareaderx import thumbnails  # numpy and the codecs load here only when protection is off
 
         return thumbnails.make_thumbnail(path, side)
@@ -905,6 +908,22 @@ def video_thumbnail(path: str | Path, side: int = 192):
         return None, 0
 
 
+def preview(path: str | Path, side: int = 224):
+    """(picture or None, video length in ms) of a file the user did not open, for the start screen. From a helper
+    or not at all: this process never decodes such a file, whatever the state."""
+    from mediareaderx.formats import MediaKind, kind_of
+
+    kind = kind_of(path)
+    if kind is None:
+        return None, 0
+    if kind is not MediaKind.VIDEO:
+        return make_thumbnail(path, side, protected_only=True), 0
+    try:
+        return video_thumbnail(path, side)
+    except UseInProcess:
+        return None, 0
+
+
 def in_process() -> bool:
     """True when files are decoded in this process (protected decoding off, or never worked on this PC)."""
     return _pool.state in ("off", "fallback")
@@ -924,6 +943,7 @@ def selfcheck(probe_path: Path) -> dict:
         _pool.release(helper, keep)
 
 
-__all__ = ["decode", "make_thumbnail", "check_video", "check_video_in_process", "video_thumbnail", "configure",
+__all__ = ["decode", "make_thumbnail", "preview",
+           "check_video", "check_video_in_process", "video_thumbnail", "configure",
            "start", "shutdown",
            "state", "notifier", "Unavailable", "UseInProcess", "in_process", "remove_profiles", "selfcheck"]

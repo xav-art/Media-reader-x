@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+import os
 import re
 from pathlib import Path
 
-from mediareaderx.formats import ALL_EXTS, IMAGE_EXTS, VIDEO_EXTS
+from mediareaderx.formats import ALL_EXTS, IMAGE_EXTS, VIDEO_EXTS, ext_of
 
 _DIGITS = re.compile(r"(\d+)")
 _MOTION_EXTS = (".mov", ".mp4")
@@ -13,7 +14,8 @@ _MOTION_EXTS = (".mov", ".mp4")
 
 def natural_key(path: Path) -> list:
     """IMG_2.heic sorts before IMG_10.heic, case-insensitively (Explorer order)."""
-    return [int(part) if part.isdigit() else part.casefold() for part in _DIGITS.split(path.name)]
+    # isdecimal matches what \d finds. isdigit is also true for a superscript two, which int() refuses.
+    return [int(part) if part.isdecimal() else part.casefold() for part in _DIGITS.split(path.name)]
 
 
 def scan(folder: Path) -> tuple[list[Path], dict[str, Path]]:
@@ -22,15 +24,24 @@ def scan(folder: Path) -> tuple[list[Path], dict[str, Path]]:
     The .MOV half of an iPhone Live Photo is hidden from the list: it plays from its photo (L).
     """
     try:
-        files = [p for p in folder.iterdir() if p.suffix.lower() in ALL_EXTS and p.is_file()]
+        with os.scandir(folder) as entries:
+            found = [(folder / e.name, ext_of(e.name)) for e in entries if ext_of(e.name) in ALL_EXTS and _is_file(e)]
     except OSError:
         return [], {}
-    photo_stems = {p.stem.casefold() for p in files if p.suffix.lower() in IMAGE_EXTS}
-    companions = {p.stem.casefold(): p for p in files
-                  if p.suffix.lower() in _MOTION_EXTS and p.stem.casefold() in photo_stems}
+    photo_stems = {p.stem.casefold() for p, ext in found if ext in IMAGE_EXTS}
+    companions = {p.stem.casefold(): p for p, ext in found
+                  if ext in _MOTION_EXTS and p.stem.casefold() in photo_stems}
     hidden = set(companions.values())
-    visible = [p for p in files if not (p.suffix.lower() in VIDEO_EXTS and p in hidden)]
+    visible = [p for p, ext in found if not (ext in VIDEO_EXTS and p in hidden)]
     return sorted(visible, key=natural_key), companions
+
+
+def _is_file(entry: os.DirEntry) -> bool:
+    """From the directory read itself: only a link costs a look at its target. One bad link hides one file."""
+    try:
+        return entry.is_file()
+    except OSError:
+        return False
 
 
 def list_media(folder: Path) -> list[Path]:

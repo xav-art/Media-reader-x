@@ -6,8 +6,8 @@
     1. Creates .venv with Python 3.14 (if missing) and installs pinned dependencies.
     2. Runs the pytest suite (blocking: a failure stops the build).
     3. Generates a CycloneDX SBOM, including the native libraries inside the wheels (tools\sbom_native.py).
-    4. Audits it: pip-audit on the pinned requirements, grype on the SBOM (tools\vuln_scan.py). A High or
-       Critical finding without a valid entry in packaging\vuln-exceptions.json stops the build.
+    4. Audits it: pip-audit on the pinned requirements, grype on the SBOM (tools\vuln_scan.py). Any pip-audit finding, or a High or
+       Critical grype finding, without a valid entry in packaging\vuln-exceptions.json stops the build.
        Both need network access to their vulnerability databases.
     5. Freezes the app with PyInstaller (one-folder build).
     6. Runs the frozen exe's --self-test to prove every codec and every content check was bundled.
@@ -72,8 +72,13 @@ if ($SkipAudit) {
 } else {
     Step 'Vulnerability audit (pip-audit, grype)'
     # Pinned files only: --disable-pip --no-deps audits exactly what ships, without resolving or downloading.
+    # Accepted for a limited time in packaging\vuln-exceptions.json ("pip_audit"): exact version and expiry date.
+    $Waivers = @(& $Py "$Root\tools\pip_audit_waivers.py" | Where-Object { $_ })
+    if ($LASTEXITCODE -ne 0) { throw 'tools\pip_audit_waivers.py failed' }
+    $Ignore = @($Waivers | ForEach-Object { '--ignore-vuln'; $_ })
+    if ($Waivers) { Write-Host "Accepted by exception: $($Waivers -join ', ')" -ForegroundColor Yellow }
     foreach ($req in @("$Root\requirements.txt", "$Root\requirements-dev.txt")) {
-        $audit = @('-m', 'pip_audit', '--disable-pip', '--no-deps', '--strict', '--progress-spinner', 'off', '-r', $req)
+        $audit = @('-m', 'pip_audit', '--disable-pip', '--no-deps', '--strict', '--progress-spinner', 'off', '-r', $req) + $Ignore
         if ($env:GITHUB_ACTIONS -eq 'true') {
             # GitHub logs are public: write the findings to a file and print counts only (SECURITY.md).
             $out = "$Root\build\security\pip-audit-$([IO.Path]::GetFileNameWithoutExtension($req)).json"

@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.7.0 - 2026-12-22
+
+Look:
+
+- One design in both themes: the light theme now has the brand colours too (before: Windows blue and plain grey).
+- Recent files on the start screen are cards with a picture, the name and the folder.
+- A file that cannot open shows what to do next: next file, show in Explorer, open another file.
+- New line icons for play, pause and volume. In the dark theme the old ones were almost invisible.
+- Clearer checkboxes, sliders, menus, fields and disabled buttons (WCAG 2.2 AA contrast, checked by a test).
+
+Faster (measured from source, old and new in turn on one PC):
+
+- The window opens about 0.25 seconds sooner: the video player and print support load when you first use them.
+- A folder with 3,000 photos blocks the window for about a third of the time it did.
+- Next and previous block the window for about half the time: the recent files are saved when you pause.
+- HEIC, AVIF and JPEG XL photos next to the open one are decoded once, not again for the thumbnail strip.
+
+Fixed:
+
+- The thumbnail strip and the speed button kept the old colours after a theme change.
+- A click on the video position bar moved the handle but not the video.
+- A file name that starts with a superscript digit could stop a folder from opening.
+- A "&" in the name of a recent file was not shown on the start screen.
+
+Privacy: the pictures on the start screen are made by the protected helpers only, are kept in memory only, and never
+come from a network drive or a cloud-only file. To show none, turn off File > Open recent > Remember recent files.
+
+Code: the main window is split into four parts (`window_*.py`).
+
 ## 1.6.3 - 2026-12-16
 
 Dependencies and security:
