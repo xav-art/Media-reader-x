@@ -24,6 +24,10 @@
       "reason": "Overflow in gz_write() after a failed write(). The app never writes gzip streams: zlib 1.3.2 in rawpy/LibRaw (raw_r.dll) only inflates compressed DNG data. Fixed in zlib 1.4 (already in Qt 6.12.1); waits for a rawpy/LibRaw wheel rebuild."
     },
     {
+      "id": "CVE-2026-85091", "package": "zlib", "version": "1.3.1", "expires": "2027-02-15",
+      "reason": "The zlib copy inside Qt's FFmpeg (NVD widened the range to 1.2.11 in December 2026). The flaw is in gz_write(), zlib's gzip file writer. That code is not in avcodec-63.dll or avformat-63.dll: none of the texts of zlib's gz* files are in them (checked 2026-12-22, with zlib1.dll as the control), only inflate and deflate. The app also never writes gzip files. Waits for a Qt build with zlib 1.4."
+    },
+    {
       "id": "CVE-2026-119170", "package": "cpython", "version": "3.14.10", "expires": "2027-02-15",
       "reason": "Hashlib FIPS enforcement regression affecting only OpenSSL in FIPS mode. Media Reader x never imports hashlib or ssl at runtime, and packaging/MediaReaderX.spec strips _hashlib.pyd, _ssl.pyd, libcrypto-3 and libssl-3 from the bundle. Fixed in Python 3.14.11; local upgrade blocked by WiX Burn 0x80070540."
     },
