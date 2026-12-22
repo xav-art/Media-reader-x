@@ -22,7 +22,7 @@ Media Reader x is a fast, offline Windows viewer for the photo and video formats
   </tr>
 </table>
 
-<sub>Sample photo: NASA, ISS030-E-122639 (aurora seen from the International Space Station), public domain. The other demo files are crops and pans of the same photo.</sub>
+<sub>Sample photo: NASA, ISS030-E-122639 (aurora seen from the International Space Station), public domain. The other aurora files are crops and pans of the same photo. RAW sample: Nikon D90, <a href="https://raw.pixls.us/">raw.pixls.us</a>, CC0.</sub>
 
 ## What it opens
 
