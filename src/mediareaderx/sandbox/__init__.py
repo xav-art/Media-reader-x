@@ -147,6 +147,7 @@ class _Pool:
         self.free_slots = list(range(SLOTS))
         self.state = "off" if os.environ.get("MEDIAREADERX_SANDBOX", "").lower() == "off" else "new"
         self.worked_before = False
+        self.checker_started = False  # a video checker has started in this session
         self.failed_at = 0.0
         self.station_handle = self.desktop_handle = None
         self.desktop_name = ""  # "station\\desktop" of the helpers' own window station
@@ -401,6 +402,7 @@ class _Pool:
             if current:
                 helper.busy = busy
                 self.helpers.append(helper)
+                self.checker_started = self.checker_started or role == "check"
             self.cond.notify_all()
         if not current:
             helper.close()
@@ -526,6 +528,12 @@ def worked_before() -> bool:
 
 def state() -> str:
     return _pool.state
+
+
+def checker_starting() -> bool:
+    """The first video checker of this session is still starting: a video opened now would have to wait for it."""
+    with _pool.cond:
+        return _pool.state in ("new", "on") and _pool.starting["check"] > 0 and not _pool.checker_started
 
 
 def start() -> None:

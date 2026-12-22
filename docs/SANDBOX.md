@@ -104,8 +104,8 @@ A reply that breaks a rule ends that helper, and the file shows as damaged.
 
 - **Never worked on this PC** (for example a policy blocks AppContainers; the first start gets two tries and
   90 seconds each in the background, as an antivirus may scan the first helper slowly; a start the window
-  itself waits for, such as opening a video, stops waiting after 25 seconds and shows "still busy" while the
-  background start decides): the app decodes in its own process, as Media Reader x 1.5 did, and says so in the
+  itself waits for, such as opening a video, stops waiting after 25 seconds and shows "Loading" while the
+  background start decides; the video then plays by itself): the app decodes in its own process, as Media Reader x 1.5 did, and says so in the
   status bar and in Help > About. Videos still pass the codec list, thumbnails included; a codec the file's
   header names is refused before FFmpeg analyses the streams (codecs that only the analysis finds, as in some
   MPEG program streams, are decoded during it). Every 2 minutes a helper start is tried again in the

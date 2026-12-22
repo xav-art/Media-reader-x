@@ -7,6 +7,7 @@ This module holds the state they share, and what happens when a file opens."""
 from __future__ import annotations
 
 import logging
+import time
 from pathlib import Path
 
 from PySide6.QtCore import QByteArray, QEvent, QSettings, Qt, QThreadPool, QTimer
@@ -39,6 +40,7 @@ log = logging.getLogger(__name__)
 META_PANEL_PX = 300  # the photo stays the focal point
 LAYOUT_VERSION = 2
 SAVE_RECENT_MS = 1500
+FIRST_START_S = 200  # two background tries of 90 s each (sandbox.READY_TIMEOUT_S), then a margin
 STATUS_DOT = "   " + chr(0xB7) + "   "  # a middle dot
 
 
@@ -51,7 +53,8 @@ class MainWindow(ActionsMixin, LoadingMixin, FilesMixin, PresentationMixin, QMai
         self.setAcceptDrops(True)
         self.settings = QSettings(str(settings_file()), QSettings.Format.IniFormat)
         # Fail closed once protected decoding has worked on this PC (see sandbox.py).
-        sandbox.configure(worked_before=self.settings.value("sandbox/worked", False, type=bool))
+        self._first_run = not self.settings.value("sandbox/worked", False, type=bool)
+        sandbox.configure(worked_before=not self._first_run)
         sandbox.notifier.stateChanged.connect(self._on_sandbox_state)
         self.theme = apply_theme(str(self.settings.value("theme", "system")))
         self._applying_theme = False
@@ -61,6 +64,11 @@ class MainWindow(ActionsMixin, LoadingMixin, FilesMixin, PresentationMixin, QMai
         self.companion: Path | None = None
         self.nav = FolderNav()
         self._token = 0
+        self._video_waiting: int | None = None  # the _token of a video that waits for the first checker
+        self._video_wait_end = 0.0
+        self._video_wait_timer = QTimer(self)
+        self._video_wait_timer.setInterval(100)
+        self._video_wait_timer.timeout.connect(self._on_video_wait)
         self._current_image: DecodedImage | None = None
         # Photos are decoded and preloaded as screen copies (about 10x less memory at 48 MP).
         # Full resolution is decoded for the open photo only, when zoom, copy or save needs it.
@@ -279,14 +287,46 @@ class MainWindow(ActionsMixin, LoadingMixin, FilesMixin, PresentationMixin, QMai
         elif state == "fallback":
             self.statusBar().showMessage(sandbox.FALLBACK_NOTICE, 15000)
 
+    def _wait_for_checker(self) -> None:
+        """The first video checker on this PC is still starting (an antivirus can make that slow): the open video
+        plays when it is ready, like a photo that is still loading. It asks for the checker itself, not for the
+        "on" state: the photo helper starts at the same time and can be first."""
+        if self._video_waiting != self._token:
+            self._video_waiting = self._token
+            self._video_wait_end = time.monotonic() + FIRST_START_S
+        self.status.setText(f"Loading {self.current.name}...")
+        self._video_wait_timer.start()
+
+    def _video_wait_over(self) -> bool:
+        return self._video_waiting == self._token and time.monotonic() > self._video_wait_end
+
+    def _on_video_wait(self) -> None:
+        if self._video_waiting != self._token:  # another file was opened, or this one deleted
+            self._video_wait_timer.stop()
+        elif time.monotonic() > self._video_wait_end:
+            self._video_wait_timer.stop()
+            self._show_message(sandbox.BUSY)
+            self._schedule_slide()
+        elif not sandbox.checker_starting():
+            self._video_wait_timer.stop()
+            self._show_video(self.current)
+            self._sync_actions()
+
     def _show_video(self, path: Path, force_loop: bool = False) -> bool:
         """Play ``path`` if its content is a known container with allowed codecs. False (and a message) if not."""
+        first_start = self._first_run and sandbox.state() == "new"
+        if self._first_run and not force_loop and sandbox.checker_starting():
+            self._wait_for_checker()
+            return False
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         try:
             # A fresh protected helper reads the codec list first: FFmpeg here only sees what passed.
             notice = sandbox.check_video(path)
         except Exception as exc:  # Refused, or anything unexpected: never leave the wait cursor on
             QApplication.restoreOverrideCursor()
+            if first_start and str(exc) == sandbox.BUSY and not force_loop and not self._video_wait_over():
+                self._wait_for_checker()
+                return False
             if not isinstance(exc, content.Refused):
                 log.exception("Video check failed")
                 exc = content.Refused(f"{APP_NAME} cannot check this video. To see why, select Help > Open log folder.")
@@ -298,6 +338,8 @@ class MainWindow(ActionsMixin, LoadingMixin, FilesMixin, PresentationMixin, QMai
                 self._schedule_slide()
             return False
         QApplication.restoreOverrideCursor()
+        if not force_loop:  # a Live Photo clip loops and never ends: there the timer still moves the slideshow on
+            self._slide_timer.stop()  # started while this video waited: the slideshow moves on when it ends
         self.stack.setCurrentIndex(self.PAGE_VIDEO)
         self.video_view.open(path, autoplay=True, force_loop=force_loop)
         self._set_status(self.nav.position_text, path.name, notice)
@@ -471,6 +513,7 @@ class MainWindow(ActionsMixin, LoadingMixin, FilesMixin, PresentationMixin, QMai
             self._close_pending = True
             return
         QApplication.instance().removeEventFilter(self)
+        self._video_wait_timer.stop()
         if self.act_slideshow.isChecked():
             self.toggle_slideshow(False)
         if self.immersive:

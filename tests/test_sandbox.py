@@ -161,6 +161,108 @@ def test_worked_before_fails_closed(broken_pool, samples, qapp):
     assert sandbox.video_thumbnail(samples / "h264.mp4") == (None, 0)
 
 
+@pytest.fixture
+def first_start(monkeypatch, qapp):
+    """A window on a PC where no helper ever started, while the first checker is still starting. ``finish(works)``
+    lets that start end."""
+    import threading
+
+    from test_gui import wait_until
+
+    from mediareaderx.main_window import MainWindow
+
+    pool = sandbox._Pool()
+    pool.state = "new"
+    gate, works, real_spawn = threading.Event(), [True], pool._spawn
+
+    def spawn(role, *args):
+        if role != "check":
+            return real_spawn(role, *args)
+        gate.wait(30)
+        if not works[0]:
+            raise OSError("blocked by policy")
+        return real_spawn(role, *args)
+
+    monkeypatch.setattr(pool, "_spawn", spawn)
+    monkeypatch.setattr(sandbox, "_pool", pool)
+    window = MainWindow()
+    pool.worked_before, window._first_run = False, True
+    window.show()
+    pool.prewarm("check")
+    assert wait_until(lambda: pool.starting["check"] == 1)
+
+    def finish(ok: bool) -> None:
+        works[0] = ok
+        gate.set()
+
+    yield window, finish
+    gate.set()
+    window.close()
+    pool.shutdown()
+
+
+@windows
+@pytest.mark.parametrize("works", [True, False])
+def test_a_video_opened_during_the_first_start_waits_and_plays(first_start, samples, works):
+    """1.7.0 test on a new PC: the first video showed "still busy with other files"."""
+    from test_gui import wait_until
+
+    window, finish = first_start
+    window.open_path(samples / "h264.mp4")
+    assert window.stack.currentIndex() != window.PAGE_MESSAGE
+    assert "Loading" in window.status.text()
+    finish(works)
+    assert wait_until(lambda: window.stack.currentIndex() == window.PAGE_VIDEO)
+    assert wait_until(lambda: window.video_view.player.position() > 0)
+    assert sandbox.state() == ("on" if works else "fallback")
+
+
+@windows
+@pytest.mark.parametrize("opened_first", [True, False])
+def test_the_photo_helper_being_ready_does_not_end_the_wait_for_the_checker(first_start, samples, opened_first):
+    from test_gui import wait_until
+
+    window, finish = first_start
+    if opened_first:
+        window.open_path(samples / "h264.mp4")
+    sandbox._pool.prewarm("view")
+    assert wait_until(lambda: sandbox.state() == "on")
+    if not opened_first:
+        window.open_path(samples / "h264.mp4")
+    wait_until(lambda: False, 500)
+    assert "Loading" in window.status.text() and window.stack.currentIndex() != window.PAGE_MESSAGE
+    assert sandbox._pool.starting["check"] == 1  # the window did not start, and wait for, a second one
+    window._slide_timer.start(60000)  # as when the slideshow starts now: it must not cut the video short
+    finish(True)
+    assert wait_until(lambda: window.stack.currentIndex() == window.PAGE_VIDEO), window.message.text()
+    assert not window._slide_timer.isActive()
+    assert not sandbox.checker_starting()  # later videos open as usual, also while a spare checker starts
+
+
+@windows
+def test_the_wait_for_the_first_checker_ends(first_start, samples):
+    from test_gui import wait_until
+
+    window, _finish = first_start
+    window.open_path(samples / "h264.mp4")
+    window._video_wait_end = 0.0  # the time is up
+    assert wait_until(lambda: window.stack.currentIndex() == window.PAGE_MESSAGE)
+    assert not window._video_wait_timer.isActive()
+
+
+@windows
+def test_a_video_that_waits_for_the_first_start_does_not_replace_a_newer_file(first_start, samples, tmp_path):
+    from test_gui import wait_until
+
+    window, finish = first_start
+    window.open_path(samples / "h264.mp4")
+    window.open_path(tmp_path / "doc.txt")
+    finish(True)
+    assert wait_until(lambda: sandbox.state() == "on")
+    wait_until(lambda: False, 500)
+    assert window.stack.currentIndex() == window.PAGE_MESSAGE and window.current.name == "doc.txt"
+
+
 # -- real helpers -------------------------------------------------------------------------------------------
 @windows
 def test_helper_decodes_like_this_process(samples, qapp):
