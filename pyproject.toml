@@ -16,13 +16,13 @@ dependencies = [
     "pillow-heif==1.9.0",
     "imagecodecs==2026.11.11",
     "rawpy==0.28.0",
-    "numpy==2.5.5",
-    "psd-tools==1.28.0",
+    "numpy==2.6.0",
+    "psd-tools==1.29.0",
     "attrs==26.1.0",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest==9.2.0", "av==19.0.2", "pyinstaller==6.22.3", "cyclonedx-bom==8.0.1",
+dev = ["pytest==9.2.0", "av==19.1.0", "pyinstaller==6.22.3", "cyclonedx-bom==8.0.1",
        "pip-audit==2.10.1"]
 
 [project.scripts]
